@@ -25,18 +25,16 @@ export function withHeadingAnchor(children: ReactNode, id: string) {
     <span className="relative">
       <a
         aria-label={`Link to ${getTextContent(children).trim()}`}
-        className={`
-          absolute
-          px-3
-          -left-[2rem]
-          invisible
-          [span:hover_&]:visible
-          font-mono
-          font-normal
-          text-[var(--ink-muted)]
-          transition-colors
-          hover:text-[var(--accent)]
-        `}
+        className={`absolute
+ px-3
+ -left-[2rem]
+ invisible
+ [span:hover_&]:visible
+ font-mono
+ font-normal
+ text-[var(--ink-muted)]
+ transition-colors
+ hover:text-[var(--accent)]`}
         data-heading-anchor="true"
         href={`#${id}`}
       >

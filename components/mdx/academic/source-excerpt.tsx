@@ -68,14 +68,14 @@ export function SourceExcerpt({
     <figure
       id={id}
       data-reference-kind={id ? "source" : undefined}
-      className="my-10 scroll-mt-24 border-y border-slate-200 py-6 dark:border-white/10"
+      className="my-10 scroll-mt-40 border-y border-[var(--rule)] py-6"
     >
-      <figcaption className="border-b border-slate-200 pb-5 dark:border-white/10">
+      <figcaption className="border-b border-[var(--rule)] pb-5">
         <p className={mdxSubtleTextClass}>Primary source</p>
         {title ? (
-          <p className="mt-1 font-semibold text-slate-950 dark:text-white">{title}</p>
+          <p className="mt-1 font-semibold text-[var(--ink-strong)]">{title}</p>
         ) : null}
-        <dl className="mt-4 grid gap-x-6 gap-y-2 text-sm leading-6 text-slate-600 sm:grid-cols-2 dark:text-slate-300">
+        <dl className="mt-4 grid gap-x-6 gap-y-2 text-sm leading-6 text-[var(--ink-muted)] sm:grid-cols-2">
           <MetadataItem label="Source">{source}</MetadataItem>
           {date ? <MetadataItem label="Date">{date}</MetadataItem> : null}
           {repository ? <MetadataItem label="Repository">{repository}</MetadataItem> : null}
@@ -86,12 +86,12 @@ export function SourceExcerpt({
 
       <div
         className={`mt-6 ${
-          readingLayout
-            ? "space-y-6"
-            : facsimile && columns.length
-            ? "grid gap-6 xl:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]"
-            : ""
-        }`}
+ readingLayout
+ ? "space-y-6"
+ : facsimile && columns.length
+ ? "grid gap-6 xl:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]"
+ : ""
+ }`}
       >
         {facsimile ? <Facsimile facsimile={facsimile} readingLayout={readingLayout} /> : null}
 
@@ -112,7 +112,7 @@ function Facsimile({
 }) {
   return (
     <div className={readingLayout ? "max-w-3xl" : ""}>
-      <div className="border border-slate-200 bg-slate-50 p-3 dark:border-white/10 dark:bg-white/[0.03]">
+      <div className="border border-[var(--rule)] bg-[var(--surface)] p-3 ]">
         <RawImage
           src={facsimile.src}
           alt={facsimile.alt}
@@ -148,11 +148,11 @@ function TextColumns({
       {columns.map((column, index) => (
         <section
           key={column.label}
-          className={index ? "border-l border-slate-200 pl-5 dark:border-white/10" : ""}
+          className={index ? "border-l border-[var(--rule)] pl-5 " : ""}
           aria-label={column.label}
         >
           <p className={mdxSubtleTextClass}>{column.label}</p>
-          <div className="mt-3 whitespace-pre-wrap text-[0.96rem] leading-7 text-slate-800 dark:text-slate-100">
+          <div className="mt-3 whitespace-pre-wrap text-[0.96rem] leading-7 text-[var(--ink-strong)]">
             {column.content}
           </div>
         </section>
@@ -164,7 +164,7 @@ function TextColumns({
 function MetadataItem({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2">
-      <dt className="font-medium text-slate-900 dark:text-white">{label}.</dt>
+      <dt className="font-medium text-[var(--ink-strong)]">{label}.</dt>
       <dd>{children}</dd>
     </div>
   );

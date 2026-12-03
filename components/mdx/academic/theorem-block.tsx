@@ -31,7 +31,7 @@ export function TheoremBlock({
     <section
       id={id}
       data-reference-kind={id ? kind : undefined}
-      className="my-10 scroll-mt-24 border-y border-[var(--rule)] py-5"
+      className="my-10 scroll-mt-40 border-y border-[var(--rule)] py-5"
     >
       <p className="text-base leading-8 text-[var(--ink-strong)]">
         <span className="font-semibold text-[var(--accent)]">{prefix}.</span>{" "}

@@ -53,7 +53,7 @@ export function AblationTable({
     <figure className="my-10">
       {title ? (
         <div className="mb-5">
-          <p className="font-semibold text-slate-950 dark:text-white">{title}</p>
+          <p className="font-semibold text-[var(--ink-strong)]">{title}</p>
         </div>
       ) : null}
 
@@ -61,14 +61,14 @@ export function AblationTable({
         <table className="w-full min-w-[680px] border-collapse text-sm">
           <thead className={mdxDataTableHeadClass}>
             <tr>
-              <th scope="col" className="px-4 py-3 text-left font-semibold text-slate-900 dark:text-white">
+              <th scope="col" className="px-4 py-3 text-left font-semibold text-[var(--ink-strong)]">
                 {variantLabel}
               </th>
               {metrics.map(metric => (
                 <th
                   key={metric.key}
                   scope="col"
-                  className="px-4 py-3 text-left font-semibold text-slate-900 dark:text-white"
+                  className="px-4 py-3 text-left font-semibold text-[var(--ink-strong)]"
                 >
                   {formatMetricHeading(metric.label, metric.direction)}
                 </th>
@@ -77,11 +77,11 @@ export function AblationTable({
           </thead>
           <tbody>
             {rows.map(row => (
-              <tr key={row.label} className="border-t border-slate-200/70 dark:border-white/10">
-                <th scope="row" className="px-4 py-3 text-left text-slate-700 dark:text-slate-200">
-                  <div className="font-semibold text-slate-950 dark:text-white">{row.label}</div>
+              <tr key={row.label} className="border-t border-[var(--rule)]">
+                <th scope="row" className="px-4 py-3 text-left text-[var(--ink)]">
+                  <div className="font-semibold text-[var(--ink-strong)]">{row.label}</div>
                   {row.note ? (
-                    <div className="mt-1 text-xs leading-6 text-slate-500 dark:text-slate-400">
+                    <div className="mt-1 text-xs leading-6 text-[var(--ink-muted)]">
                       {row.note}
                     </div>
                   ) : null}
@@ -94,8 +94,8 @@ export function AblationTable({
                     value === bestValues[metric.key];
 
                   return (
-                    <td key={metric.key} className="px-4 py-3 text-slate-700 dark:text-slate-200">
-                      <span className={isBest ? "font-semibold tabular-nums text-slate-950 dark:text-white" : "tabular-nums"}>
+                    <td key={metric.key} className="px-4 py-3 text-[var(--ink)]">
+                      <span className={isBest ? "font-semibold tabular-nums text-[var(--ink-strong)]" : "tabular-nums"}>
                         {String(value ?? "-")}
                       </span>
                     </td>

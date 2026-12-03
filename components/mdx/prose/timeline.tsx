@@ -21,12 +21,12 @@ export function Timeline({ children }: TimelineProps) {
           {index < items.length - 1 ? (
             <span
               aria-hidden="true"
-              className="absolute left-[-1.78125rem] top-2 bottom-[-2.5rem] w-px -translate-x-1/2 bg-slate-200 dark:bg-white/15"
+              className="absolute left-[-1.78125rem] top-2 bottom-[-2.5rem] w-px -translate-x-1/2 bg-[var(--surface)]"
             />
           ) : null}
           <span
             aria-hidden="true"
-            className="absolute -left-[2.15625rem] top-0.5 z-10 h-3 w-3 rounded-full border-2 border-white bg-slate-800 dark:border-slate-950 dark:bg-slate-200"
+            className="absolute -left-[2.15625rem] top-0.5 z-10 h-3 w-3 rounded-full border-2 border-[var(--paper)] bg-[var(--ink-strong)]"
           />
           {child}
         </li>
@@ -38,10 +38,10 @@ export function Timeline({ children }: TimelineProps) {
 export function TimelineItem({ title, date, children }: TimelineItemProps) {
   return (
     <article>
-      <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">
+      <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[var(--ink-muted)]">
         {date}
       </p>
-      <p className="mt-1 font-semibold text-slate-950 dark:text-white">{title}</p>
+      <p className="mt-1 font-semibold text-[var(--ink-strong)]">{title}</p>
       <div className={`mt-2 ${mdxMutedTextClass}`}>{children}</div>
     </article>
   );

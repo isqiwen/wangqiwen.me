@@ -41,7 +41,7 @@ export function Table({
     <figure
       id={id}
       data-reference-kind={id ? "table" : undefined}
-      className={`${hasEditorialContext ? "my-10" : "my-6"} scroll-mt-24`}
+      className={`${hasEditorialContext ? "my-10" : "my-6"} scroll-mt-40`}
     >
       {hasEditorialContext ? (
         <div className="mb-4">
@@ -66,17 +66,17 @@ export function Table({
       </div>
 
       {caption || source || notes ? (
-        <figcaption className="mt-4 space-y-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
+        <figcaption className="mt-4 space-y-2 text-sm leading-6 text-[var(--ink-muted)]">
           {caption ? <p>{caption}</p> : null}
           {source ? (
             <p>
-              <span className="font-medium text-slate-900 dark:text-white">Source. </span>
+              <span className="font-medium text-[var(--ink-strong)]">Source. </span>
               {source}
             </p>
           ) : null}
           {notes ? (
             <p>
-              <span className="font-medium text-slate-900 dark:text-white">Notes. </span>
+              <span className="font-medium text-[var(--ink-strong)]">Notes. </span>
               {notes}
             </p>
           ) : null}

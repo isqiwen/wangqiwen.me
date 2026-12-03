@@ -38,7 +38,7 @@ export function Heatmap({
     <figure className="my-10">
       {title ? (
         <div className="mb-5">
-          <p className="font-semibold text-slate-950 dark:text-white">{title}</p>
+          <p className="font-semibold text-[var(--ink-strong)]">{title}</p>
         </div>
       ) : null}
 
@@ -48,13 +48,13 @@ export function Heatmap({
         <table className="w-full min-w-[36rem] border-collapse text-sm">
           <thead>
             <tr>
-              <th className="px-3 py-2 text-left text-xs uppercase tracking-[0.22em] text-slate-500">
+              <th className="px-3 py-2 text-left text-xs uppercase tracking-[0.22em] text-[var(--ink-muted)]">
                 Row / Column
               </th>
               {columns.map(column => (
                 <th
                   key={column}
-                  className="px-3 py-2 text-left text-xs uppercase tracking-[0.22em] text-slate-500"
+                  className="px-3 py-2 text-left text-xs uppercase tracking-[0.22em] text-[var(--ink-muted)]"
                 >
                   {column}
                 </th>
@@ -64,7 +64,7 @@ export function Heatmap({
           <tbody>
             {rows.map((row, rowIndex) => (
               <tr key={row}>
-                <th scope="row" className="px-3 py-3 text-left font-semibold text-slate-900 dark:text-white">
+                <th scope="row" className="px-3 py-3 text-left font-semibold text-[var(--ink-strong)]">
                   {row}
                 </th>
                 {columns.map((column, columnIndex) => {
@@ -72,7 +72,7 @@ export function Heatmap({
                   const ratio = max === min ? 0.5 : (value - min) / (max - min);
 
                   return (
-                    <td key={`${row}-${column}`} className="border border-white/70 p-0.5 dark:border-slate-950">
+                    <td key={`${row}-${column}`} className="border border-[var(--paper)] p-0.5">
                       <div
                         className="px-3 py-3 text-center text-sm font-semibold tabular-nums"
                         style={{
@@ -97,7 +97,7 @@ export function Heatmap({
 
 function Legend({ lowLabel, highLabel }: { lowLabel: string; highLabel: string }) {
   return (
-    <div className="mt-5 flex items-center gap-3 text-xs uppercase tracking-[0.22em] text-slate-500">
+    <div className="mt-5 flex items-center gap-3 text-xs uppercase tracking-[0.22em] text-[var(--ink-muted)]">
       <span>{lowLabel}</span>
       <div className="h-3 w-40 bg-gradient-to-r from-slate-100 via-sky-300 to-sky-700" />
       <span>{highLabel}</span>

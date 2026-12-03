@@ -173,7 +173,7 @@ export function ReconciliationTable({
     <figure
       id={id}
       data-reference-kind={id ? "table" : undefined}
-      className={`my-10 scroll-mt-32 ${wide ? mdxBreakoutClass : ""}`.trim()}
+      className={`my-10 scroll-mt-40 ${wide ? mdxBreakoutClass : ""}`.trim()}
     >
       {title || description ? (
         <div className="mb-4">
@@ -231,12 +231,12 @@ export function ReconciliationTable({
             PnL Δ{" "}
             <strong
               className={`font-medium ${
-                summary.totalPnlDelta < 0
-                  ? "text-[var(--code-deleted)]"
-                  : summary.totalPnlDelta > 0
-                    ? "text-[var(--code-inserted)]"
-                    : "text-[var(--ink-strong)]"
-              }`}
+ summary.totalPnlDelta < 0
+ ? "text-[var(--code-deleted)]"
+ : summary.totalPnlDelta > 0
+ ? "text-[var(--code-inserted)]"
+ : "text-[var(--ink-strong)]"
+ }`}
             >
               {formatSignedCurrency(summary.totalPnlDelta, currencySymbol)}
             </strong>
@@ -319,10 +319,10 @@ export function ReconciliationTable({
                   </td>
                   <td
                     className={`px-3 py-3 text-right font-mono tabular-nums ${
-                      slip === null
-                        ? "text-[var(--ink-muted)]"
-                        : slippageColorClass(slip, slippageThresholdBps)
-                    }`}
+ slip === null
+ ? "text-[var(--ink-muted)]"
+ : slippageColorClass(slip, slippageThresholdBps)
+ }`}
                   >
                     {slip === null ? "—" : formatSignedBps(slip)}
                   </td>
@@ -332,14 +332,14 @@ export function ReconciliationTable({
                   {showPnlColumn ? (
                     <td
                       className={`px-3 py-3 text-right font-mono tabular-nums ${
-                        typeof row.pnlDelta !== "number"
-                          ? "text-[var(--ink-muted)]"
-                          : row.pnlDelta < 0
-                            ? "text-[var(--code-deleted)]"
-                            : row.pnlDelta > 0
-                              ? "text-[var(--code-inserted)]"
-                              : "text-[var(--ink-muted)]"
-                      }`}
+ typeof row.pnlDelta !== "number"
+ ? "text-[var(--ink-muted)]"
+ : row.pnlDelta < 0
+ ? "text-[var(--code-deleted)]"
+ : row.pnlDelta > 0
+ ? "text-[var(--code-inserted)]"
+ : "text-[var(--ink-muted)]"
+ }`}
                     >
                       {typeof row.pnlDelta === "number"
                         ? formatSignedCurrency(row.pnlDelta, currencySymbol)

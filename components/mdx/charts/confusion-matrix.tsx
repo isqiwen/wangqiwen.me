@@ -32,7 +32,7 @@ export function ConfusionMatrix({
     <figure className="my-10">
       {title ? (
         <div className="mb-5">
-          <p className="font-semibold text-slate-950 dark:text-white">{title}</p>
+          <p className="font-semibold text-[var(--ink-strong)]">{title}</p>
         </div>
       ) : null}
 
@@ -40,13 +40,13 @@ export function ConfusionMatrix({
         <table className="w-full min-w-[34rem] border-collapse text-sm">
           <thead>
             <tr>
-              <th className="px-3 py-2 text-left text-xs uppercase tracking-[0.22em] text-slate-500">
+              <th className="px-3 py-2 text-left text-xs uppercase tracking-[0.22em] text-[var(--ink-muted)]">
                 Actual / Predicted
               </th>
               {labels.map(label => (
                 <th
                   key={`pred-${label}`}
-                  className="px-3 py-2 text-left text-xs uppercase tracking-[0.22em] text-slate-500"
+                  className="px-3 py-2 text-left text-xs uppercase tracking-[0.22em] text-[var(--ink-muted)]"
                 >
                   {label}
                 </th>
@@ -56,7 +56,7 @@ export function ConfusionMatrix({
           <tbody>
             {labels.map((rowLabel, rowIndex) => (
               <tr key={`row-${rowLabel}`}>
-                <th scope="row" className="px-3 py-3 text-left font-semibold text-slate-900 dark:text-white">
+                <th scope="row" className="px-3 py-3 text-left font-semibold text-[var(--ink-strong)]">
                   {rowLabel}
                 </th>
                 {labels.map((columnLabel, columnIndex) => {
@@ -65,7 +65,7 @@ export function ConfusionMatrix({
                   const isDiagonal = rowIndex === columnIndex;
 
                   return (
-                    <td key={`${rowLabel}-${columnLabel}`} className="border border-white/70 p-0.5 dark:border-slate-950">
+                    <td key={`${rowLabel}-${columnLabel}`} className="border border-[var(--paper)] p-0.5">
                       <div
                         className="px-3 py-3 text-center text-sm font-semibold tabular-nums"
                         style={{

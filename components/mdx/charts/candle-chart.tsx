@@ -53,6 +53,7 @@ export type CandlePriceLine = {
 };
 
 export type CandleChartProps = {
+  id?: string;
   data: CandleBar[];
   title?: string;
   symbol?: string;
@@ -140,6 +141,7 @@ function formatPrice(value: number): string {
 }
 
 export function CandleChart({
+  id,
   data,
   title,
   symbol,
@@ -404,7 +406,11 @@ export function CandleChart({
       : null;
 
   return (
-    <figure className={`${mdxPanelClass} ${wide ? mdxBreakoutClass : ""}`.trim()}>
+    <figure
+      id={id}
+      data-reference-kind={id ? "chart" : undefined}
+      className={`${mdxPanelClass} scroll-mt-40 ${wide ? mdxBreakoutClass : ""}`.trim()}
+    >
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5">
         <div className="flex flex-wrap items-baseline gap-2.5">
           {symbol ? (

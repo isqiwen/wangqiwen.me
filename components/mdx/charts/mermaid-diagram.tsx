@@ -10,6 +10,7 @@ import {
 type MermaidTheme = "default" | "neutral" | "forest" | "dark";
 
 type MermaidDiagramProps = {
+  id?: string;
   chart: string;
   title?: string;
   caption?: string;
@@ -29,6 +30,7 @@ function enqueueMermaidRender<T>(task: () => Promise<T>): Promise<T> {
 }
 
 export function MermaidDiagram({
+  id,
   chart,
   title,
   caption,
@@ -101,14 +103,20 @@ export function MermaidDiagram({
   }, [chart, diagramId, resolvedTheme]);
 
   return (
-    <figure className={`my-10 ${wide ? mdxBreakoutClass : ""}`.trim()}>
+    <figure
+      id={id}
+      data-reference-kind={id ? "figure" : undefined}
+      className={`my-10 scroll-mt-40 ${wide ? mdxBreakoutClass : ""}`.trim()}
+    >
       {title ? (
-        <div className="mb-5">
-          <p className="font-semibold text-[var(--ink-strong)]">{title}</p>
+        <div className="mb-4">
+          <p className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink-strong)]">
+            {title}
+          </p>
         </div>
       ) : null}
 
-      <div className="mt-5 border-y border-[var(--rule)] px-4 py-5 sm:px-5">
+      <div className="mt-4 border-y border-[var(--rule)] px-4 py-5 sm:px-5">
         {svg ? (
           <div
             className="mdx-mermaid"
@@ -116,11 +124,11 @@ export function MermaidDiagram({
           />
         ) : error ? (
           <div className={mdxEmptyStateClass}>
-            <p className="font-semibold text-slate-700 dark:text-slate-200">
+            <p className="font-semibold text-[var(--ink-strong)]">
               Mermaid render failed
             </p>
             <p className="mt-2">{error}</p>
-            <pre className="mt-4 overflow-x-auto bg-slate-950 px-4 py-3 text-xs text-slate-200">
+            <pre className="mt-4 overflow-x-auto border border-[var(--code-border)] bg-[var(--code-bg)] px-4 py-3 text-xs text-[var(--code-text)]">
               {chart}
             </pre>
           </div>

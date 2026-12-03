@@ -22,15 +22,15 @@ const fileColorByExtension: Record<string, string> = {
   py: "text-cyan-700 dark:text-cyan-300",
   pyw: "text-cyan-700 dark:text-cyan-300",
   rs: "text-orange-700 dark:text-orange-300",
-  go: "text-sky-700 dark:text-sky-300",
+  go: "text-[var(--ink-strong)]",
   rb: "text-red-700 dark:text-red-300",
   java: "text-red-700 dark:text-red-300",
   kt: "text-violet-700 dark:text-violet-300",
   kts: "text-violet-700 dark:text-violet-300",
   swift: "text-orange-700 dark:text-orange-300",
   php: "text-indigo-700 dark:text-indigo-300",
-  r: "text-sky-700 dark:text-sky-300",
-  lua: "text-sky-700 dark:text-sky-300",
+  r: "text-[var(--ink-strong)]",
+  lua: "text-[var(--ink-strong)]",
   scala: "text-red-700 dark:text-red-300",
   dart: "text-cyan-700 dark:text-cyan-300",
   c: "text-indigo-700 dark:text-indigo-300",
@@ -74,13 +74,13 @@ const fileColorByExtension: Record<string, string> = {
   env: "text-rose-700 dark:text-rose-300",
   cmake: "text-amber-700 dark:text-amber-300",
   xml: "text-orange-700 dark:text-orange-300",
-  lock: "text-slate-600 dark:text-slate-300",
+  lock: "text-[var(--ink-muted)]",
   md: "text-violet-700 dark:text-violet-300",
   mdx: "text-violet-700 dark:text-violet-300",
   rst: "text-violet-700 dark:text-violet-300",
-  txt: "text-slate-600 dark:text-slate-300",
-  tex: "text-sky-700 dark:text-sky-300",
-  bib: "text-sky-700 dark:text-sky-300",
+  txt: "text-[var(--ink-muted)]",
+  tex: "text-[var(--ink-strong)]",
+  bib: "text-[var(--ink-strong)]",
   pdf: "text-red-700 dark:text-red-300",
 
   // Research assets
@@ -110,8 +110,8 @@ const fileColorByExtension: Record<string, string> = {
 
 const fileColorByName: Record<string, string> = {
   ".env": "text-rose-700 dark:text-rose-300",
-  ".gitignore": "text-slate-600 dark:text-slate-300",
-  ".gitattributes": "text-slate-600 dark:text-slate-300",
+  ".gitignore": "text-[var(--ink-muted)]",
+  ".gitattributes": "text-[var(--ink-muted)]",
   ".npmrc": "text-red-700 dark:text-red-300",
   ".nvmrc": "text-emerald-700 dark:text-emerald-300",
   ".prettierrc": "text-pink-700 dark:text-pink-300",
@@ -131,7 +131,7 @@ const fileColorByName: Record<string, string> = {
 };
 
 const fallbackFileColors = [
-  "text-slate-700 dark:text-slate-200",
+  "text-[var(--ink)]",
   "text-blue-700 dark:text-blue-300",
   "text-violet-700 dark:text-violet-300",
   "text-teal-700 dark:text-teal-300",
@@ -145,14 +145,14 @@ export function FileTree({
   const tree = buildTree(paths);
 
   return (
-    <div className="my-5 w-fit max-w-full overflow-x-auto rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-3 dark:border-white/10 dark:bg-white/[0.03]">
-      <div className="min-w-[22rem] font-mono text-sm leading-7 text-slate-700 dark:text-slate-200">
-        <p className="mb-0.5 font-semibold text-sky-700 dark:text-sky-400">
+    <div className="my-5 w-fit max-w-full overflow-x-auto rounded-xl border border-[var(--rule)] bg-[var(--surface)] px-4 py-3 ]">
+      <div className="min-w-[22rem] font-mono text-sm leading-7 text-[var(--ink)]">
+        <p className="mb-0.5 font-semibold text-[var(--ink-strong)]">
           {rootLabel}/
         </p>
         <ul
           aria-label={`${rootLabel} file tree`}
-          className="border-l border-slate-300/90 pl-4 dark:border-slate-600"
+          className="border-l border-[var(--rule)] pl-4"
         >
           {Array.from(tree.children.values()).map(node =>
             renderNode(node),
@@ -222,7 +222,7 @@ function sortNode(node: FileTreeNode): FileTreeNode {
 function renderNode(node: FileTreeNode): ReactElement {
   const isFolder = node.children.size > 0;
   const nameClass = isFolder
-    ? "font-medium text-sky-700 dark:text-sky-400"
+    ? "font-medium text-[var(--ink-strong)]"
     : getFileColorClass(node.name);
 
   return (
@@ -230,14 +230,14 @@ function renderNode(node: FileTreeNode): ReactElement {
       <div className="relative flex w-fit items-center px-1.5 py-px">
         <span
           aria-hidden="true"
-          className="absolute -left-4 top-1/2 h-px w-3 bg-slate-300 dark:bg-slate-600"
+          className="absolute -left-4 top-1/2 h-px w-3 bg-[var(--rule)]"
         />
         <span className={nameClass}>{isFolder ? `${node.name}/` : node.name}</span>
       </div>
 
       {node.children.size ? (
         <ul
-          className="ml-1.5 border-l border-slate-300/90 pl-4 dark:border-slate-600"
+          className="ml-1.5 border-l border-[var(--rule)] pl-4"
         >
           {Array.from(node.children.values()).map(child =>
             renderNode(child),

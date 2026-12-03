@@ -40,10 +40,10 @@ const aspectClassName: Record<
 };
 
 const toneClassName: Record<NonNullable<MultiPanelFigurePanel["tone"]>, string> = {
-  default: "bg-white dark:bg-slate-950",
-  muted: "bg-slate-50 dark:bg-white/5",
-  dark: "bg-slate-950 dark:bg-black",
-  accent: "bg-slate-50 dark:bg-white/5",
+  default: "bg-[var(--paper)]",
+  muted: "bg-[var(--surface)]",
+  dark: "bg-[#141413] dark:bg-black",
+  accent: "bg-[var(--surface)]",
 };
 
 export function MultiPanelFigure({
@@ -65,7 +65,7 @@ export function MultiPanelFigure({
     <section className="my-10">
       {(title || caption) ? (
         <div className="mb-5">
-          {title ? <p className="font-semibold text-slate-950 dark:text-white">{title}</p> : null}
+          {title ? <p className="font-semibold text-[var(--ink-strong)]">{title}</p> : null}
           {caption ? <p className={`mt-2 ${mdxMutedTextClass}`}>{caption}</p> : null}
         </div>
       ) : null}
@@ -81,12 +81,12 @@ export function MultiPanelFigure({
               key={panel.id ?? `${label}-${index}`}
               className="min-w-0"
             >
-              <figcaption className="mb-2 flex gap-2 text-sm leading-6 text-slate-700 dark:text-slate-200">
+              <figcaption className="mb-2 flex gap-2 text-sm leading-6 text-[var(--ink)]">
                 <span className="font-semibold">({label})</span>
                 {panel.title ? <span>{panel.title}</span> : null}
               </figcaption>
 
-              <div className={`${aspectClassName[aspect]} ${toneClassName[tone]} flex items-center justify-center border border-slate-200/80 p-4 dark:border-white/10`}>
+              <div className={`${aspectClassName[aspect]} ${toneClassName[tone]} flex items-center justify-center border border-[var(--rule)] p-4`}>
                 <RawImage
                   src={panel.src}
                   alt={panel.alt}

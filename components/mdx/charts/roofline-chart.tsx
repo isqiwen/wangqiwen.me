@@ -212,7 +212,7 @@ export function RooflineChart({
     <figure
       id={id}
       data-reference-kind={id ? "chart" : undefined}
-      className={`my-10 scroll-mt-32 ${wide ? mdxBreakoutClass : ""}`.trim()}
+      className={`my-10 scroll-mt-40 ${wide ? mdxBreakoutClass : ""}`.trim()}
     >
       {title || description ? (
         <div className="mb-4">

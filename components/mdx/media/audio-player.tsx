@@ -18,12 +18,12 @@ export function AudioPlayer({ src, title, subtitle, cover, children }: AudioPlay
       {cover ? (
         <RawImage src={cover} alt={title ?? "Audio cover"} className="h-20 w-20 rounded-2xl object-cover" />
       ) : (
-        <div className="flex h-20 w-20 items-center justify-center rounded-2xl border border-slate-200/70 bg-slate-100 text-xs font-semibold uppercase tracking-[0.3em] text-slate-500 dark:border-white/10 dark:bg-white/5 dark:text-slate-400">
+        <div className="flex h-20 w-20 items-center justify-center rounded-2xl border border-[var(--rule)] bg-[var(--surface)] text-xs font-semibold uppercase tracking-[0.3em] text-[var(--ink-muted)]">
           Audio
         </div>
       )}
       <div className="min-w-0 flex-1 space-y-2">
-        {title ? <p className="text-base font-semibold text-slate-900 dark:text-white">{title}</p> : null}
+        {title ? <p className="text-base font-semibold text-[var(--ink-strong)]">{title}</p> : null}
         {subtitle ? <p className={mdxSubtleTextClass}>{subtitle}</p> : null}
         <div className={`${mdxInsetClass} p-3`}>
           <audio controls className="w-full">

@@ -13,7 +13,7 @@ type AccordionProps = {
 
 export function Accordion({ children }: AccordionProps) {
   return (
-    <div className={`${mdxPanelClass} divide-y divide-slate-200/70 p-0 dark:divide-white/10`}>
+    <div className={`${mdxPanelClass} divide-y divide-[var(--rule)] p-0`}>
       {children}
     </div>
   );
@@ -22,9 +22,9 @@ export function Accordion({ children }: AccordionProps) {
 export function AccordionItem({ title, children, open = false }: AccordionItemProps) {
   return (
     <details className="group px-4 py-3" {...(open ? { open: true } : {})}>
-      <summary className="flex cursor-pointer items-center justify-between gap-3 text-sm font-semibold text-slate-900 dark:text-white">
+      <summary className="flex cursor-pointer items-center justify-between gap-3 text-sm font-semibold text-[var(--ink-strong)]">
         <span>{title}</span>
-        <span className="text-xs text-slate-500 transition-transform group-open:rotate-45 dark:text-slate-400">
+        <span className="text-xs text-[var(--ink-muted)] transition-transform group-open:rotate-45">
           +
         </span>
       </summary>

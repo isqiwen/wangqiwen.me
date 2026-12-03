@@ -34,7 +34,7 @@ export function Gallery({ images, columns = 3 }: { images: GalleryItem[]; column
           <RawImage
             src={image.src}
             alt={image.alt ?? `Gallery image ${idx + 1}`}
-            className="aspect-[4/3] w-full border border-slate-200/80 object-cover dark:border-white/10"
+            className="aspect-[4/3] w-full border border-[var(--rule)] object-cover"
           />
           {image.caption && (
             <figcaption className={`mt-3 ${mdxMutedTextClass}`}>{image.caption}</figcaption>

@@ -40,7 +40,7 @@ export function LeaderboardTable({
     <figure className="my-10">
       {title ? (
         <div className="mb-5">
-          <p className="font-semibold text-slate-950 dark:text-white">{title}</p>
+          <p className="font-semibold text-[var(--ink-strong)]">{title}</p>
         </div>
       ) : null}
 
@@ -48,16 +48,16 @@ export function LeaderboardTable({
         <table className="w-full min-w-[720px] border-collapse text-sm">
           <thead className={mdxDataTableHeadClass}>
             <tr>
-              <th scope="col" className="px-4 py-3 text-left font-semibold text-slate-900 dark:text-white">
+              <th scope="col" className="px-4 py-3 text-left font-semibold text-[var(--ink-strong)]">
                 Rank
               </th>
-              <th scope="col" className="px-4 py-3 text-left font-semibold text-slate-900 dark:text-white">
+              <th scope="col" className="px-4 py-3 text-left font-semibold text-[var(--ink-strong)]">
                 Entry
               </th>
-              <th scope="col" className="px-4 py-3 text-left font-semibold text-slate-900 dark:text-white">
+              <th scope="col" className="px-4 py-3 text-left font-semibold text-[var(--ink-strong)]">
                 {scoreLabel}
               </th>
-              <th scope="col" className="px-4 py-3 text-left font-semibold text-slate-900 dark:text-white">
+              <th scope="col" className="px-4 py-3 text-left font-semibold text-[var(--ink-strong)]">
                 {deltaLabel}
               </th>
             </tr>
@@ -69,39 +69,39 @@ export function LeaderboardTable({
               return (
                 <tr
                   key={`${entry.label}-${rank}`}
-                  className="border-t border-slate-200/70 dark:border-white/10"
+                  className="border-t border-[var(--rule)]"
                 >
-                  <td className="px-4 py-3 font-mono text-sm tabular-nums text-slate-500 dark:text-slate-400">
+                  <td className="px-4 py-3 font-mono text-sm tabular-nums text-[var(--ink-muted)]">
                     {rank}
                   </td>
-                  <th scope="row" className="px-4 py-3 text-left text-slate-700 dark:text-slate-200">
+                  <th scope="row" className="px-4 py-3 text-left text-[var(--ink)]">
                     <div className="flex flex-wrap items-center gap-2">
-                      <div className="font-semibold text-slate-950 dark:text-white">
+                      <div className="font-semibold text-[var(--ink-strong)]">
                         {entry.label}
                       </div>
                       {entry.tag ? (
-                        <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+                        <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--ink-muted)]">
                           ({entry.tag})
                         </span>
                       ) : null}
                     </div>
                     {entry.secondary ? (
-                      <div className="mt-1 text-xs leading-6 text-slate-500 dark:text-slate-400">
+                      <div className="mt-1 text-xs leading-6 text-[var(--ink-muted)]">
                         {entry.secondary}
                       </div>
                     ) : null}
                     {entry.note ? (
-                      <div className="mt-1 text-xs leading-6 text-slate-500 dark:text-slate-400">
+                      <div className="mt-1 text-xs leading-6 text-[var(--ink-muted)]">
                         {entry.note}
                       </div>
                     ) : null}
                   </th>
-                  <td className={`px-4 py-3 tabular-nums ${rank === 1 ? "font-semibold text-slate-950 dark:text-white" : "text-slate-700 dark:text-slate-200"}`}>
+                  <td className={`px-4 py-3 tabular-nums ${rank === 1 ? "font-semibold text-[var(--ink-strong)]" : "text-[var(--ink)]"}`}>
                     <span>
                       {formatLeaderboardValue(entry.score, scoreFormat)}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-slate-700 dark:text-slate-200">
+                  <td className="px-4 py-3 text-[var(--ink)]">
                     <span className={buildDeltaClassName(entry.delta)}>
                       {formatDelta(entry.delta, scoreFormat)}
                     </span>
@@ -179,8 +179,8 @@ function buildDeltaClassName(
   value: string | number | undefined,
 ) {
   if (typeof value !== "number" || !Number.isFinite(value)) {
-    return "text-slate-500 dark:text-slate-400";
+    return "text-[var(--ink-muted)]";
   }
 
-  return "font-medium tabular-nums text-slate-700 dark:text-slate-200";
+  return "font-medium tabular-nums text-[var(--ink)]";
 }

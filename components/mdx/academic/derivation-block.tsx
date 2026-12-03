@@ -20,9 +20,9 @@ export function DerivationBlock({
   steps,
 }: DerivationBlockProps) {
   return (
-    <section className="my-10 border-y border-slate-200 py-6 dark:border-white/10">
+    <section className="my-10 border-y border-[var(--rule)] py-6">
       <div>
-        <p className="text-base font-semibold text-slate-900 dark:text-white">{title}</p>
+        <p className="text-base font-semibold text-[var(--ink-strong)]">{title}</p>
         {caption ? <p className={`mt-2 ${mdxMutedTextClass}`}>{caption}</p> : null}
       </div>
 
@@ -31,25 +31,25 @@ export function DerivationBlock({
           <li
             key={`${step.label ?? step.title ?? "step"}-${index}`}
             className={`relative py-5 pl-6 sm:pl-7 ${
-              index > 0 ? "border-t border-slate-200 dark:border-white/10" : ""
-            }`}
+ index > 0 ? "border-t border-[var(--rule)]" : ""
+ }`}
           >
             {index < steps.length - 1 ? (
               <span
                 aria-hidden="true"
-                className="absolute left-0 top-[1.875rem] bottom-[-1.875rem] w-px -translate-x-1/2 bg-slate-300 dark:bg-white/20"
+                className="absolute left-0 top-[1.875rem] bottom-[-1.875rem] w-px -translate-x-1/2 bg-[var(--rule)]"
               />
             ) : null}
             <span
               aria-hidden="true"
-              className="absolute left-0 top-6 z-10 h-3 w-3 -translate-x-1/2 rounded-full border-2 border-white bg-slate-700 dark:border-slate-950 dark:bg-slate-300"
+              className="absolute left-0 top-6 z-10 h-3 w-3 -translate-x-1/2 rounded-full border-2 border-[var(--paper)] bg-[var(--ink-strong)]"
             />
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <span className="font-mono text-xs text-slate-500 dark:text-slate-400">
+              <span className="font-mono text-xs text-[var(--ink-muted)]">
                 {step.label || String(index + 1).padStart(2, "0")}
               </span>
               {step.title ? (
-                <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                <p className="text-sm font-semibold text-[var(--ink-strong)]">
                   {step.title}
                 </p>
               ) : null}
@@ -57,7 +57,7 @@ export function DerivationBlock({
 
             {step.equation ? (
               <div
-                className="mdx-math-block mt-3 text-slate-950 dark:text-white"
+                className="mdx-math-block mt-3 text-[var(--ink-strong)]"
                 dangerouslySetInnerHTML={{ __html: renderMathMarkup(step.equation, true) }}
               />
             ) : null}

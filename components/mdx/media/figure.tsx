@@ -14,7 +14,7 @@ export function Figure({
     <figure
       id={id}
       data-reference-kind={id ? "figure" : undefined}
-      className={`my-10 scroll-mt-24 ${wide ? mdxBreakoutClass : ""}`.trim()}
+      className={`my-10 scroll-mt-40 ${wide ? mdxBreakoutClass : ""}`.trim()}
     >
       {children}
     </figure>

@@ -55,11 +55,11 @@ export function Algorithm({
     <section
       id={id}
       data-reference-kind={id ? "algorithm" : undefined}
-      className="my-10 border-y border-slate-300 py-6 scroll-mt-24 dark:border-white/20"
+      className="my-10 scroll-mt-40 border-y border-[var(--rule)] py-6"
       aria-label={title}
     >
       <div>
-        <p className="text-base leading-8 text-slate-900 dark:text-white">
+        <p className="text-base leading-8 text-[var(--ink-strong)]">
           <span className="font-semibold">{prefix}.</span>{" "}
           <span className="italic">{title}.</span>
         </p>
@@ -67,23 +67,23 @@ export function Algorithm({
       </div>
 
       {input || output ? (
-        <dl className="mt-5 grid gap-x-5 gap-y-2 border-y border-slate-200 py-4 text-sm dark:border-white/10 sm:grid-cols-[4.75rem_minmax(0,1fr)]">
+        <dl className="mt-5 grid gap-x-5 gap-y-2 border-y border-[var(--rule)] py-4 text-sm sm:grid-cols-[4.75rem_minmax(0,1fr)]">
           {input ? (
             <>
-              <dt className="font-semibold text-slate-900 dark:text-white">Input</dt>
-              <dd className="font-mono text-slate-700 dark:text-slate-200">{input}</dd>
+              <dt className="font-semibold text-[var(--ink-strong)]">Input</dt>
+              <dd className="font-mono text-[var(--ink)]">{input}</dd>
             </>
           ) : null}
           {output ? (
             <>
-              <dt className="font-semibold text-slate-900 dark:text-white">Output</dt>
-              <dd className="font-mono text-slate-700 dark:text-slate-200">{output}</dd>
+              <dt className="font-semibold text-[var(--ink-strong)]">Output</dt>
+              <dd className="font-mono text-[var(--ink)]">{output}</dd>
             </>
           ) : null}
         </dl>
       ) : null}
 
-      <ol className="mt-5 border-l border-slate-300 font-mono text-sm leading-7 dark:border-white/20">
+      <ol className="mt-5 border-l border-[var(--rule)] font-mono text-sm leading-7">
         {visibleSteps.map((step, index) => {
           const emphasized = emphasizedStepSet.has(index + 1);
 
@@ -91,27 +91,27 @@ export function Algorithm({
             <li
               key={`${step.statement}-${index}`}
               className={`relative grid grid-cols-[3rem_minmax(0,1fr)] gap-x-3 py-1 ${
-                emphasized
-                  ? "bg-sky-50/80 before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-sky-600 dark:bg-sky-400/10 dark:before:bg-sky-400"
-                  : ""
-              }`}
+ emphasized
+ ? "bg-[var(--surface)] before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-[var(--ink-strong)]"
+ : ""
+ }`}
             >
               <span
-                className={`select-none text-right ${
-                  emphasized
-                    ? "font-medium text-sky-700 dark:text-sky-300"
-                    : "text-slate-400 dark:text-slate-500"
-                }`}
+                className={`select-none text-right tabular-nums ${
+ emphasized
+ ? "font-medium text-[var(--ink-strong)]"
+ : "text-[var(--ink-subtle)]"
+ }`}
               >
                 {index + 1}
               </span>
               <div
-                className="min-w-0 whitespace-pre-wrap text-slate-800 dark:text-slate-100"
+                className="min-w-0 whitespace-pre-wrap text-[var(--ink-strong)]"
                 style={{ paddingInlineStart: `${clampIndent(step.indent) * 1.25}rem` }}
               >
                 <span>{step.statement}</span>
                 {step.comment ? (
-                  <span className="ml-3 text-slate-500 dark:text-slate-400">
+                  <span className="ml-3 text-[var(--ink-muted)]">
                     {"// "}
                     {step.comment}
                   </span>

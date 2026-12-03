@@ -31,7 +31,7 @@ export const mdxEmptyStateClass =
 export function mdxPillButtonClass(active: boolean) {
   return `rounded-full px-4 py-1.5 text-xs font-semibold tracking-[0.18em] transition ${
     active
-      ? "bg-[var(--accent)] text-white shadow-sm dark:text-[var(--paper)]"
+      ? "bg-[var(--accent)] text-[var(--paper)] shadow-sm"
       : "border border-[var(--rule)] text-[var(--ink-muted)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
   }`;
 }

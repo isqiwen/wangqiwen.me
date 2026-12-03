@@ -1,4 +1,5 @@
 import {
+  mdxBreakoutClass,
   mdxDataTableFrameClass,
   mdxDataTableHeadClass,
   mdxMutedTextClass,
@@ -20,19 +21,23 @@ export type MetricTableRow = {
 };
 
 type MetricTableProps = {
+  id?: string;
   title?: string;
   caption?: string;
   rowLabel?: string;
   metrics: MetricTableMetric[];
   rows: MetricTableRow[];
+  wide?: boolean;
 };
 
 export function MetricTable({
+  id,
   title,
   caption,
   rowLabel = "Model",
   metrics,
   rows,
+  wide = false,
 }: MetricTableProps) {
   const bestValues = metrics.reduce<Record<string, number | null>>((map, metric) => {
     const numericValues = rows
@@ -53,25 +58,31 @@ export function MetricTable({
   }, {});
 
   return (
-    <figure className="my-10">
+    <figure
+      id={id}
+      data-reference-kind={id ? "table" : undefined}
+      className={`my-10 scroll-mt-40 ${wide ? mdxBreakoutClass : ""}`.trim()}
+    >
       {title ? (
-        <div className="mb-5">
-          <p className="font-semibold text-slate-950 dark:text-white">{title}</p>
+        <div className="mb-4">
+          <p className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink-strong)]">
+            {title}
+          </p>
         </div>
       ) : null}
 
       <div className={mdxDataTableFrameClass}>
-        <table className="w-full min-w-[760px] border-collapse text-sm">
+        <table className="w-full border-collapse text-sm">
           <thead className={mdxDataTableHeadClass}>
             <tr>
-              <th scope="col" className="px-4 py-3 text-left font-semibold text-slate-900 dark:text-white">
+              <th scope="col" className="py-3 pr-4 text-left font-medium text-[var(--ink-strong)]">
                 {rowLabel}
               </th>
               {metrics.map(metric => (
                 <th
                   key={metric.key}
                   scope="col"
-                  className="px-4 py-3 text-left font-semibold text-slate-900 dark:text-white"
+                  className="px-3 py-3 text-left font-medium text-[var(--ink-strong)] last:pr-0"
                 >
                   {formatMetricHeading(metric.label, metric.direction)}
                 </th>
@@ -80,20 +91,25 @@ export function MetricTable({
           </thead>
           <tbody>
             {rows.map(row => (
-              <tr key={row.label} className="border-t border-slate-200/70 dark:border-white/10">
-                <th scope="row" className="px-4 py-3 text-left text-slate-700 dark:text-slate-200">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <div className="font-semibold text-slate-950 dark:text-white">
+              <tr
+                key={row.label}
+                className={`border-t border-[var(--rule)] ${
+ row.featured ? "bg-[var(--surface)]" : ""
+ }`}
+              >
+                <th scope="row" className="py-3 pr-4 text-left font-normal text-[var(--ink)]">
+                  <div className="flex flex-wrap items-baseline gap-2">
+                    <div className="font-medium text-[var(--ink-strong)]">
                       {row.label}
                     </div>
                     {row.tag ? (
-                      <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
-                        ({row.tag})
+                      <span className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--ink-subtle)]">
+                        {row.tag}
                       </span>
                     ) : null}
                   </div>
                   {row.note ? (
-                    <div className="mt-1 text-xs leading-6 text-slate-500 dark:text-slate-400">
+                    <div className="mt-1 text-xs leading-5 text-[var(--ink-muted)]">
                       {row.note}
                     </div>
                   ) : null}
@@ -106,13 +122,16 @@ export function MetricTable({
                     value === bestValues[metric.key];
 
                   return (
-                    <td key={metric.key} className="px-4 py-3 text-slate-700 dark:text-slate-200">
+                    <td
+                      key={metric.key}
+                      className="px-3 py-3 text-[var(--ink)] last:pr-0"
+                    >
                       <span
-                        className={`tabular-nums ${
-                          isBest
-                            ? "font-semibold text-slate-950 dark:text-white"
-                            : "text-slate-700 dark:text-slate-200"
-                        }`}
+                        className={`font-mono text-[13px] tabular-nums ${
+ isBest
+ ? "font-semibold text-[var(--ink-strong)]"
+ : "text-[var(--ink)]"
+ }`}
                       >
                         {formatMetricValue(value, metric.format)}
                       </span>

@@ -82,7 +82,7 @@ function validateCrossReferences(source: string, issues: string[]) {
 function collectReferenceTargets(source: string, issues: string[]) {
   const targets = new Map<string, number>();
   const referenceableComponent =
-    /<(Definition|TheoremBlock|Algorithm|MathBlock|Figure|Table|Chart|RooflineChart|TimelineTrace|RegressionTable|ReconciliationTable|SourceExcerpt|ScatterPlot|Histogram|BoxPlot)\b([\s\S]*?)(?:\/>|>)/g;
+    /<(Definition|TheoremBlock|Algorithm|MathBlock|Figure|Table|Chart|BacktestChart|CandleChart|RooflineChart|TimelineTrace|MemoryLayout|OrderBookDepth|ArchitectureDiagram|MermaidDiagram|MetricTable|RegressionTable|ReconciliationTable|SourceExcerpt|ScatterPlot|Histogram|BoxPlot)\b([\s\S]*?)(?:\/>|>)/g;
   const equationGroup = /<EquationGroup\b([\s\S]*?)\/>/g;
   const manualHeading = /^#{1,6}\s+.*?\s+\[#([^\]]+)\]\s*$/gm;
   const definition = /<Definition\b([\s\S]*?)(?:\/>|>)/g;

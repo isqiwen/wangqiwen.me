@@ -75,7 +75,7 @@ pnpm sync:posts
 | --- | --- |
 | Prose & UI | `Snippet`, `Diff`, `TerminalBlock`, `Callout`, `Steps`, `Tabs`, `Compare`, `Timeline`, `Accordion`, `KeyValueList`, `FileTree`, `Table` |
 | Media & Embeds | `Image`, `Figure`, `Caption`, `Gallery`, `MultiPanelFigure`, `VideoPlayer`, `AudioPlayer`, `YouTube`, `Tweet` |
-| Charts & Diagrams | `Chart`, `CandleChart`, `BacktestChart`, `RooflineChart`, `TimelineTrace`, `ScatterPlot`, `Histogram`, `BoxPlot`, `Heatmap`, `ConfusionMatrix`, `MermaidDiagram`, `ArchitectureDiagram`, `DecisionTree`, `KSpaceViewer` |
+| Charts & Diagrams | `Chart`, `CandleChart`, `BacktestChart`, `RooflineChart`, `TimelineTrace`, `MemoryLayout`, `OrderBookDepth`, `ScatterPlot`, `Histogram`, `BoxPlot`, `Heatmap`, `ConfusionMatrix`, `MermaidDiagram`, `ArchitectureDiagram`, `DecisionTree` |
 | Academic & Math | `InlineMath`, `MathBlock`, `EquationGroup`, `AutoEquationRef`, `CrossReference`, `Definition`, `TheoremBlock`, `ProofBlock`, `DerivationBlock`, `Algorithm`, `Citation`, `Bibliography`, `PaperCard`, `SourceExcerpt`, `EvidenceChain`, `ExperimentSetup`, `Stats`, `MetricTable`, `AblationTable`, `LeaderboardTable`, `RegressionTable`, `ReconciliationTable` |
 
 ## 6. Pre-Deploy Verification

@@ -14,6 +14,7 @@ type ArchitectureEdge = {
 };
 
 type ArchitectureDiagramProps = {
+  id?: string;
   title?: string;
   caption?: string;
   direction?: "LR" | "RL" | "TB" | "TD" | "BT";
@@ -23,13 +24,14 @@ type ArchitectureDiagramProps = {
 };
 
 const tones: Record<NonNullable<ArchitectureNode["tone"]>, string> = {
-  default: "border-slate-400",
-  accent: "border-sky-600",
-  muted: "border-slate-300 dark:border-slate-600",
-  success: "border-emerald-600",
+  default: "border-[var(--ink-muted)]",
+  accent: "border-[var(--ink-strong)]",
+  muted: "border-[var(--rule)]",
+  success: "border-[#2d5a3d] dark:border-[#8cc49b]",
 };
 
 export function ArchitectureDiagram({
+  id,
   title,
   caption,
   direction = "LR",
@@ -41,11 +43,17 @@ export function ArchitectureDiagram({
   const horizontal = direction === "LR" || direction === "RL";
 
   return (
-    <figure className={`my-10 ${wide ? mdxBreakoutClass : ""}`.trim()}>
+    <figure
+      id={id}
+      data-reference-kind={id ? "figure" : undefined}
+      className={`my-10 scroll-mt-40 ${wide ? mdxBreakoutClass : ""}`.trim()}
+    >
       {title ? (
-        <p className="font-semibold text-[var(--ink-strong)]">{title}</p>
+        <p className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink-strong)]">
+          {title}
+        </p>
       ) : null}
-      <div className="mt-5 border-y border-[var(--rule)] py-6">
+      <div className="mt-4 border-y border-[var(--rule)] py-6">
         <ol
           className={
             horizontal
@@ -62,23 +70,23 @@ export function ArchitectureDiagram({
               <li
                 key={node.id}
                 className={`relative border-l-2 pl-4 md:border-l-0 md:border-t-2 md:pl-0 md:pt-4 ${
-                  tones[node.tone ?? "default"]
-                }`}
+ tones[node.tone ?? "default"]
+ }`}
               >
                 {!isLast && horizontal ? (
                   <span
                     aria-hidden="true"
-                    className="absolute right-[-1.85rem] top-[-0.45rem] z-10 hidden items-center text-slate-400 dark:text-slate-500 md:flex"
+                    className="absolute right-[-1.85rem] top-[-0.45rem] z-10 hidden items-center text-[var(--ink-subtle)] md:flex"
                   >
                     <span className="h-px w-5 bg-current" />
                     <span className="ml-[-1px] text-xs leading-none">▶</span>
                   </span>
                 ) : null}
-                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
+                <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--ink-subtle)]">
                   {String(index + 1).padStart(2, "0")}
                   {node.group ? ` · ${node.group}` : null}
                 </p>
-                <p className="mt-2 text-base font-semibold leading-6 text-slate-950 dark:text-white">
+                <p className="mt-2 text-base font-semibold leading-6 text-[var(--ink-strong)]">
                   {node.label}
                 </p>
                 {incoming?.label ? (

@@ -43,10 +43,10 @@ export function Histogram({
   const barWidth = innerWidth / usableBins.length;
 
   return (
-    <figure id={id} data-reference-kind={id ? "chart" : undefined} className="my-10 scroll-mt-24">
+    <figure id={id} data-reference-kind={id ? "chart" : undefined} className="my-10 scroll-mt-40">
       {title || description ? (
         <div className="mb-5">
-          {title ? <p className="font-semibold text-slate-950 dark:text-white">{title}</p> : null}
+          {title ? <p className="font-semibold text-[var(--ink-strong)]">{title}</p> : null}
           {description ? <p className={`mt-2 ${mdxMutedTextClass}`}>{description}</p> : null}
         </div>
       ) : null}

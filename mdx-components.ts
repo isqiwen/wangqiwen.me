@@ -58,6 +58,8 @@ import { BacktestChart } from "@/components/mdx/charts/backtest-chart";
 import { CandleChart } from "@/components/mdx/charts/candle-chart";
 import { RooflineChart } from "@/components/mdx/charts/roofline-chart";
 import { TimelineTrace } from "@/components/mdx/charts/timeline-trace";
+import { MemoryLayout } from "@/components/mdx/charts/memory-layout";
+import { OrderBookDepth } from "@/components/mdx/charts/order-book-depth";
 import { ScatterPlot } from "@/components/mdx/charts/scatter-plot";
 import { Histogram } from "@/components/mdx/charts/histogram";
 import { BoxPlot } from "@/components/mdx/charts/box-plot";
@@ -66,7 +68,6 @@ import { ConfusionMatrix } from "@/components/mdx/charts/confusion-matrix";
 import { MermaidDiagram } from "@/components/mdx/charts/mermaid-diagram";
 import { ArchitectureDiagram } from "@/components/mdx/charts/architecture-diagram";
 import { DecisionTree } from "@/components/mdx/charts/decision-tree";
-import { KSpaceViewer } from "@/components/mdx/charts/kspace-viewer";
 
 // Academic, mathematical, archival, and experimental reporting blocks
 import { InlineMath, MathBlock } from "@/components/mdx/academic/math";
@@ -154,6 +155,8 @@ export function useMDXComponents(components: {
     CandleChart,
     RooflineChart,
     TimelineTrace,
+    MemoryLayout,
+    OrderBookDepth,
     ScatterPlot,
     Histogram,
     BoxPlot,
@@ -162,7 +165,6 @@ export function useMDXComponents(components: {
     MermaidDiagram,
     ArchitectureDiagram,
     DecisionTree,
-    KSpaceViewer,
     // Academic and experimental blocks
     InlineMath,
     MathBlock,

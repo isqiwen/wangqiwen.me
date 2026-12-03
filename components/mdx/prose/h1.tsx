@@ -18,7 +18,7 @@ export function H1({
       {...props}
       id={id}
       data-heading-title={title}
-      className={`mb-1 scroll-mt-6 text-2xl font-bold dark:text-gray-100 ${className}`.trim()}
+      className={`mb-1 scroll-mt-6 text-2xl font-bold text-[var(--ink-strong)] ${className}`.trim()}
     >
       {withHeadingAnchor(headingChildren, id)}
     </h1>

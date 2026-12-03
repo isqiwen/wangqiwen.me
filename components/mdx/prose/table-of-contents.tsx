@@ -199,8 +199,8 @@ export function TableOfContents() {
       <div
         ref={mobileBarRef}
         className={`sticky top-16 z-30 -mx-4 mb-8 border-y border-[var(--rule)] bg-[var(--paper-translucent)] backdrop-blur-md transition-shadow duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] sm:-mx-6 md:top-20 md:mx-0 min-[1200px]:hidden ${
-          mobileOpen ? "shadow-[0_14px_34px_-18px_rgba(20,20,19,0.16)]" : ""
-        }`}
+ mobileOpen ? "shadow-[0_14px_34px_-18px_rgba(20,20,19,0.16)]" : ""
+ }`}
       >
         <button
           type="button"
@@ -222,17 +222,17 @@ export function TableOfContents() {
           id={mobilePanelId}
           aria-hidden={!mobileOpen}
           className={`grid transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${
-            mobileOpen
-              ? "grid-rows-[1fr] opacity-100"
-              : "pointer-events-none grid-rows-[0fr] opacity-0"
-          }`}
+ mobileOpen
+ ? "grid-rows-[1fr] opacity-100"
+ : "pointer-events-none grid-rows-[0fr] opacity-0"
+ }`}
         >
           <div className="overflow-hidden">
             <nav
               aria-label={uiCopy.post.tableOfContents}
               className={`max-h-[65vh] overflow-y-auto border-t border-[var(--rule)] bg-[var(--paper)] px-4 py-1.5 transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] sm:px-6 md:px-0 ${
-                mobileOpen ? "translate-y-0" : "-translate-y-2"
-              }`}
+ mobileOpen ? "translate-y-0" : "-translate-y-2"
+ }`}
             >
               <TocList
                 items={numberedItems}
@@ -264,14 +264,14 @@ export function TableOfContents() {
               ref={desktopBarRef}
               aria-hidden={!showFloatingBar}
               className={`fixed inset-x-0 top-16 z-30 hidden border-y border-[var(--rule)] bg-[var(--paper-translucent)] backdrop-blur-md transition-[opacity,transform,box-shadow] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] md:top-20 min-[1200px]:block ${
-                showFloatingBar
-                  ? "pointer-events-auto translate-y-0 opacity-100"
-                  : "pointer-events-none -translate-y-1.5 opacity-0"
-              } ${
-                desktopOpen
-                  ? "shadow-[0_14px_34px_-18px_rgba(20,20,19,0.16)]"
-                  : ""
-              }`}
+ showFloatingBar
+ ? "pointer-events-auto translate-y-0 opacity-100"
+ : "pointer-events-none -translate-y-1.5 opacity-0"
+ } ${
+ desktopOpen
+ ? "shadow-[0_14px_34px_-18px_rgba(20,20,19,0.16)]"
+ : ""
+ }`}
             >
               <div className="w-full px-12 xl:px-14">
                 <button
@@ -298,17 +298,17 @@ export function TableOfContents() {
                 id={desktopPanelId}
                 aria-hidden={!desktopOpen}
                 className={`grid transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${
-                  desktopOpen
-                    ? "grid-rows-[1fr] opacity-100"
-                    : "pointer-events-none grid-rows-[0fr] opacity-0"
-                }`}
+ desktopOpen
+ ? "grid-rows-[1fr] opacity-100"
+ : "pointer-events-none grid-rows-[0fr] opacity-0"
+ }`}
               >
                 <div className="overflow-hidden">
                   <nav
                     aria-label={uiCopy.post.tableOfContents}
                     className={`max-h-[70vh] overflow-y-auto border-t border-[var(--rule)] bg-[var(--paper)] transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${
-                      desktopOpen ? "translate-y-0" : "-translate-y-2"
-                    }`}
+ desktopOpen ? "translate-y-0" : "-translate-y-2"
+ }`}
                   >
                     <div className="w-full px-12 py-2 xl:px-14">
                       <TocList
@@ -359,18 +359,18 @@ function TocList({
               tabIndex={tabIndex}
               onClick={onSelect}
               className={`group grid grid-cols-[2rem_minmax(0,1fr)] items-baseline py-3 text-[14px] leading-[1.43] transition-colors ${
-                isActive
-                  ? "font-medium text-[var(--ink-strong)]"
-                  : "font-normal text-[var(--ink-subtle)] hover:text-[var(--ink)]"
-              }`}
+ isActive
+ ? "font-medium text-[var(--ink-strong)]"
+ : "font-normal text-[var(--ink-subtle)] hover:text-[var(--ink)]"
+ }`}
               href={`#${item.id}`}
             >
               <span
                 className={`font-mono text-[13px] tabular-nums transition-colors ${
-                  isActive
-                    ? "font-medium text-[var(--ink-strong)]"
-                    : "text-[var(--ink-subtle)] group-hover:text-[var(--ink-muted)]"
-                }`}
+ isActive
+ ? "font-medium text-[var(--ink-strong)]"
+ : "text-[var(--ink-subtle)] group-hover:text-[var(--ink-muted)]"
+ }`}
               >
                 {item.number}
               </span>
@@ -396,8 +396,8 @@ function ChevronIcon({ open }: { open: boolean }) {
       strokeLinecap="round"
       strokeLinejoin="round"
       className={`shrink-0 text-[var(--ink-muted)] transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${
-        open ? "rotate-180" : ""
-      }`}
+ open ? "rotate-180" : ""
+ }`}
     >
       <path d="M4 6l4 4 4-4" />
     </svg>

@@ -47,7 +47,7 @@ export function VideoPlayer({ src, poster, title, chapters = [], children }: Vid
   return (
     <div className={`${mdxPanelClass} overflow-hidden`}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        {title ? <p className="text-base font-semibold text-slate-900 dark:text-white">{title}</p> : null}
+        {title ? <p className="text-base font-semibold text-[var(--ink-strong)]">{title}</p> : null}
         {chapters.length > 0 ? <span className={mdxSubtleTextClass}>{chapters.length} chapter markers</span> : null}
       </div>
 

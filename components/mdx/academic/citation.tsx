@@ -55,7 +55,7 @@ export function Citation({
   return (
     <a
       href={target}
-      className={`align-super text-xs font-semibold text-slate-700 underline decoration-slate-300 underline-offset-4 transition hover:decoration-slate-600 dark:text-slate-300 dark:decoration-slate-600 dark:hover:decoration-slate-300 ${className}`.trim()}
+      className={`align-super text-xs font-medium text-[var(--ink-strong)] underline decoration-[var(--link-underline)] underline-offset-4 transition hover:decoration-[var(--ink-strong)] ${className}`.trim()}
     >
       {text}
     </a>
@@ -70,11 +70,11 @@ export function Bibliography({
 }: BibliographyProps) {
   return (
     <section
-      className={`mt-12 border-t border-slate-200 pt-7 dark:border-slate-800 ${className}`.trim()}
+      className={`mt-12 border-t border-[var(--rule)] pt-7 ${className}`.trim()}
       aria-label={title}
     >
       <div>
-        <h3 className="text-xl font-semibold text-slate-950 dark:text-white">
+        <h3 className="text-xl font-semibold text-[var(--ink-strong)]">
           {title}
         </h3>
         {note ? (
@@ -102,20 +102,20 @@ export function BibliographyItem({
     .filter(Boolean)
     .join(" · ");
   return (
-    <li id={`ref-${id}`} className="scroll-mt-8">
+    <li id={`ref-${id}`} className="scroll-mt-40">
       <div className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-3">
-        <span className="font-mono text-sm leading-6 text-slate-500 dark:text-slate-400">
+        <span className="font-mono text-sm leading-6 tabular-nums text-[var(--ink-muted)]">
           {label || id}
         </span>
         <div className="min-w-0">
-          <p className="font-medium leading-6 text-slate-950 dark:text-white">
+          <p className="font-medium leading-6 text-[var(--ink-strong)]">
             {title}
           </p>
           {metadata ? (
             <p className={`mt-1 ${mdxMutedTextClass}`}>{metadata}</p>
           ) : null}
           {note ? (
-            <div className="mt-2 text-sm leading-7 text-slate-700 dark:text-slate-200">
+            <div className="mt-2 text-sm leading-7 text-[var(--ink)]">
               {note}
             </div>
           ) : null}
@@ -127,7 +127,7 @@ export function BibliographyItem({
                   href={link.href}
                   target="_blank"
                   rel="noreferrer"
-                  className="font-medium text-slate-700 underline decoration-slate-300 underline-offset-4 transition hover:decoration-slate-700 dark:text-slate-200 dark:decoration-slate-600 dark:hover:decoration-slate-200"
+                  className="font-medium text-[var(--ink-strong)] underline decoration-[var(--link-underline)] underline-offset-4 transition hover:decoration-[var(--ink-strong)]"
                 >
                   {link.label}
                 </a>

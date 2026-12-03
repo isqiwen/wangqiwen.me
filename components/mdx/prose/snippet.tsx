@@ -85,8 +85,8 @@ export const Snippet: SnippetComponent = ({
           {({ className: highlightClass, style, tokens, getLineProps, getTokenProps }) => (
             <pre
               className={`overflow-x-auto rounded-lg border border-[var(--code-border)] bg-[var(--code-bg)] p-0 text-[13.5px] leading-relaxed text-[var(--code-text)] ${
-                scroll ? "overflow-y-hidden" : "whitespace-pre-wrap break-words overflow-hidden"
-              } ${highlightClass}`}
+ scroll ? "overflow-y-hidden" : "whitespace-pre-wrap break-words overflow-hidden"
+ } ${highlightClass}`}
               style={style}
             >
               <code className={`block py-3.5 ${scroll ? "min-w-max" : "min-w-0"}`}>

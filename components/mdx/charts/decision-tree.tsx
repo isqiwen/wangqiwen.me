@@ -15,9 +15,9 @@ type DecisionTreeProps = {
 };
 
 const tones: Record<NonNullable<DecisionBranch["tone"]>, string> = {
-  default: "border-slate-400",
-  accent: "border-sky-600",
-  muted: "border-slate-300 dark:border-slate-600",
+  default: "border-[var(--ink-muted)]",
+  accent: "border-[var(--ink-strong)]",
+  muted: "border-[var(--rule)]",
   success: "border-emerald-600",
   caution: "border-amber-600",
 };
@@ -33,15 +33,15 @@ export function DecisionTree({
   return (
     <figure className="my-10">
       {title ? (
-        <p className="font-semibold text-slate-950 dark:text-white">{title}</p>
+        <p className="font-semibold text-[var(--ink-strong)]">{title}</p>
       ) : null}
-      <div className="mt-5 border-y border-slate-200/80 py-6 dark:border-white/10">
+      <div className="mt-5 border-y border-[var(--rule)] py-6">
         <div className="mx-auto max-w-3xl">
-          <div className="border-l-[3px] border-sky-600 pl-4 dark:border-sky-400">
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-sky-700 dark:text-sky-400">
+          <div className="border-l-[3px] border-[var(--ink-strong)] pl-4">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--ink-strong)]">
               Decision
             </p>
-            <p className="mt-2 text-lg font-semibold leading-7 text-slate-950 dark:text-white">
+            <p className="mt-2 text-lg font-semibold leading-7 text-[var(--ink-strong)]">
               {question}
             </p>
           </div>
@@ -51,10 +51,10 @@ export function DecisionTree({
                 key={`${branch.label}-${index}`}
                 className={`border-t-2 pt-4 ${tones[branch.tone ?? "default"]}`}
               >
-                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--ink-muted)]">
                   If {branch.label}
                 </p>
-                <p className="mt-2 text-base font-semibold leading-6 text-slate-950 dark:text-white">
+                <p className="mt-2 text-base font-semibold leading-6 text-[var(--ink-strong)]">
                   {branch.outcome}
                 </p>
                 {branch.detail ? (

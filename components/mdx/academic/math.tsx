@@ -60,13 +60,13 @@ export function MathBlock({
       data-equation-id={id || undefined}
       data-equation-numbering={numbering}
       data-equation-label={displayLabel || undefined}
-      className={`my-8 scroll-mt-24 ${className}`.trim()}
+      className={`my-8 scroll-mt-40 ${className}`.trim()}
       aria-label={caption || label || "Displayed equation"}
     >
-      <div className="relative border-y border-slate-200 py-4 dark:border-white/10">
+      <div className="relative border-y border-[var(--rule)] py-4">
         <div className="min-w-0 pr-12">
           <div
-            className="mdx-math-block text-slate-950 dark:text-white"
+            className="mdx-math-block text-[var(--ink-strong)]"
             dangerouslySetInnerHTML={{ __html: renderMathMarkup(tex, true) }}
           />
         </div>
@@ -74,7 +74,7 @@ export function MathBlock({
         {showLabelSlot ? (
           <span
             data-equation-label-slot
-            className="absolute right-0 top-1/2 -translate-y-1/2 font-mono text-sm text-slate-500 dark:text-slate-400"
+            className="absolute right-0 top-1/2 -translate-y-1/2 font-mono text-sm tabular-nums text-[var(--ink-muted)]"
           >
             {displayLabel}
           </span>

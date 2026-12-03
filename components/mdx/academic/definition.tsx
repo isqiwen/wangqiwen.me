@@ -26,19 +26,19 @@ export function Definition({
     <section
       id={id}
       data-reference-kind="definition"
-      className="my-10 border-l-2 border-slate-900 pl-5 scroll-mt-24 dark:border-white sm:pl-6"
+      className="my-10 scroll-mt-40 border-l-2 border-[var(--ink-strong)] pl-5 sm:pl-6"
     >
-      <p className="text-base leading-8 text-slate-900 dark:text-white">
+      <p className="text-base leading-8 text-[var(--ink-strong)]">
         <span className="font-semibold">{prefix}.</span>{" "}
         <span className="italic">{title}.</span>
       </p>
 
-      <div className="mt-3 text-base leading-8 text-slate-700 dark:text-slate-200">
+      <div className="mt-3 text-base leading-8 text-[var(--ink)]">
         {children}
       </div>
 
       {footer ? (
-        <div className={`mt-3 border-t border-slate-200 pt-3 dark:border-white/10 ${mdxMutedTextClass}`}>
+        <div className={`mt-3 border-t border-[var(--rule)] pt-3 ${mdxMutedTextClass}`}>
           {footer}
         </div>
       ) : null}

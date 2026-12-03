@@ -76,11 +76,11 @@ export function RegressionTable({
     <figure
       id={id}
       data-reference-kind={id ? "table" : undefined}
-      className="my-10 scroll-mt-24"
+      className="my-10 scroll-mt-40"
     >
       <div className="mb-5">
         <p className={mdxSubtleTextClass}>{label || "Table"}</p>
-        <p className="mt-1 font-semibold text-slate-950 dark:text-white">{title}</p>
+        <p className="mt-1 font-semibold text-[var(--ink-strong)]">{title}</p>
       </div>
 
       <div className={mdxDataTableFrameClass}>
@@ -89,7 +89,7 @@ export function RegressionTable({
             <tr>
               <th
                 scope="col"
-                className="w-[32%] px-4 py-3 text-left font-semibold text-slate-900 dark:text-white"
+                className="w-[32%] px-4 py-3 text-left font-semibold text-[var(--ink-strong)]"
               >
                 Variable
               </th>
@@ -97,11 +97,11 @@ export function RegressionTable({
                 <th
                   key={model.key}
                   scope="col"
-                  className="min-w-36 px-4 py-3 text-right font-semibold text-slate-900 dark:text-white"
+                  className="min-w-36 px-4 py-3 text-right font-semibold text-[var(--ink-strong)]"
                 >
                   <span className="block">{model.label}</span>
                   {model.detail ? (
-                    <span className="mt-1 block text-xs font-normal leading-5 text-slate-500 dark:text-slate-400">
+                    <span className="mt-1 block text-xs font-normal leading-5 text-[var(--ink-muted)]">
                       {model.detail}
                     </span>
                   ) : null}
@@ -126,13 +126,13 @@ export function RegressionTable({
           {caption ? <p>{caption}</p> : null}
           {source ? (
             <p>
-              <span className="font-medium text-slate-900 dark:text-white">Source. </span>
+              <span className="font-medium text-[var(--ink-strong)]">Source. </span>
               {source}
             </p>
           ) : null}
           {notes ? (
             <p>
-              <span className="font-medium text-slate-900 dark:text-white">Notes. </span>
+              <span className="font-medium text-[var(--ink-strong)]">Notes. </span>
               {notes}
             </p>
           ) : null}
@@ -152,11 +152,11 @@ function RegressionPanel({
   return (
     <>
       {panel.title ? (
-        <tr className="border-t border-slate-200/70 bg-slate-50/70 dark:border-white/10 dark:bg-white/[0.03]">
+        <tr className="border-t border-[var(--rule)] bg-[var(--surface)] ]">
           <th
             colSpan={models.length + 1}
             scope="colgroup"
-            className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-[0.14em] text-slate-600 dark:text-slate-300"
+            className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-muted)]"
           >
             {panel.title}
           </th>
@@ -165,20 +165,20 @@ function RegressionPanel({
       {panel.rows.map((row, rowIndex) => (
         <tr
           key={`${String(row.label)}-${rowIndex}`}
-          className="border-t border-slate-200/70 dark:border-white/10"
+          className="border-t border-[var(--rule)]"
         >
           <th
             scope="row"
-            className={`px-4 py-3 text-left font-medium text-slate-800 dark:text-slate-100 ${
-              row.indent ? "pl-8" : ""
-            }`}
+            className={`px-4 py-3 text-left font-medium text-[var(--ink-strong)] ${
+ row.indent ? "pl-8" : ""
+ }`}
           >
             {row.label}
           </th>
           {models.map(model => (
             <td
               key={model.key}
-              className="px-4 py-3 text-right align-top tabular-nums text-slate-700 dark:text-slate-200"
+              className="px-4 py-3 text-right align-top tabular-nums text-[var(--ink)]"
             >
               <RegressionCell
                 value={row.values[model.key]}
@@ -212,17 +212,17 @@ function RegressionCell({
 
   return (
     <div className="space-y-1">
-      <div className="font-medium text-slate-950 dark:text-white">
+      <div className="font-medium text-[var(--ink-strong)]">
         {mainValue}
         {value.annotation ? <sup className="ml-0.5 text-[0.65em]">{value.annotation}</sup> : null}
       </div>
       {shouldShowDetail && value.standardError != null ? (
-        <div className="text-xs text-slate-500 dark:text-slate-400">
+        <div className="text-xs text-[var(--ink-muted)]">
           ({formatValue(value.standardError)})
         </div>
       ) : null}
       {shouldShowDetail && value.interval ? (
-        <div className="text-xs leading-5 text-slate-500 dark:text-slate-400">
+        <div className="text-xs leading-5 text-[var(--ink-muted)]">
           {value.intervalLabel || "95% CI"} [{formatValue(value.interval[0])}, {formatValue(value.interval[1])}]
         </div>
       ) : null}

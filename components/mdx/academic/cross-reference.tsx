@@ -26,7 +26,7 @@ export function CrossReference({
     <a
       href={normalizedTarget ? `#${normalizedTarget}` : undefined}
       data-cross-reference={normalizedTarget || undefined}
-      className={`font-medium text-slate-900 underline decoration-slate-300 underline-offset-4 transition hover:decoration-slate-600 dark:text-slate-100 dark:decoration-slate-600 dark:hover:decoration-slate-300 ${className}`.trim()}
+      className={`font-medium text-[var(--ink-strong)] underline decoration-[var(--link-underline)] underline-offset-4 transition hover:decoration-[var(--ink-strong)] ${className}`.trim()}
     >
       {text}
     </a>

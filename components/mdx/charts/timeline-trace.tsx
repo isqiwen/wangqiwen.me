@@ -267,7 +267,7 @@ export function TimelineTrace({
     <figure
       id={id}
       data-reference-kind={id ? "chart" : undefined}
-      className={`my-10 scroll-mt-32 ${wide ? mdxBreakoutClass : ""}`.trim()}
+      className={`my-10 scroll-mt-40 ${wide ? mdxBreakoutClass : ""}`.trim()}
     >
       {title || description ? (
         <div className="mb-4">
@@ -318,12 +318,12 @@ export function TimelineTrace({
                 <span
                   key={tick.pct}
                   className={`absolute top-0 ${
-                    index === 0
-                      ? "left-0"
-                      : index === ticks.length - 1
-                        ? "right-0"
-                        : "-translate-x-1/2"
-                  }`}
+ index === 0
+ ? "left-0"
+ : index === ticks.length - 1
+ ? "right-0"
+ : "-translate-x-1/2"
+ }`}
                   style={
                     index > 0 && index < ticks.length - 1
                       ? { left: `${tick.pct}%` }
@@ -392,10 +392,10 @@ export function TimelineTrace({
                           backgroundColor: event.color ?? laneColor,
                         }}
                         className={`absolute top-1 bottom-1 flex items-center overflow-hidden rounded-[3px] px-1.5 text-left font-mono text-[10.5px] leading-none text-white transition-opacity ${
-                          isSelected
-                            ? "opacity-100 ring-1 ring-[var(--ink-strong)] ring-offset-1 ring-offset-[var(--paper)]"
-                            : "opacity-85 hover:opacity-100"
-                        }`}
+ isSelected
+ ? "opacity-100 ring-1 ring-[var(--ink-strong)] ring-offset-1 ring-offset-[var(--paper)]"
+ : "opacity-85 hover:opacity-100"
+ }`}
                       >
                         <span className="truncate">{event.name}</span>
                       </button>

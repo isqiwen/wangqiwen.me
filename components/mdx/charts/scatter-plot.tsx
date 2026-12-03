@@ -71,15 +71,15 @@ export function ScatterPlot({
   const yTicks = buildTicks(yDomain.min, yDomain.max, 5);
 
   return (
-    <figure id={id} data-reference-kind={id ? "chart" : undefined} className="my-10 scroll-mt-24">
+    <figure id={id} data-reference-kind={id ? "chart" : undefined} className="my-10 scroll-mt-40">
       {title || description ? (
         <div className="mb-5">
-          {title ? <p className="font-semibold text-slate-950 dark:text-white">{title}</p> : null}
+          {title ? <p className="font-semibold text-[var(--ink-strong)]">{title}</p> : null}
           {description ? <p className={`mt-2 ${mdxMutedTextClass}`}>{description}</p> : null}
         </div>
       ) : null}
 
-      <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-slate-600 dark:text-slate-300">
+      <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-[var(--ink-muted)]">
         {normalizedSeries.map(entry => (
           <div key={entry.label} className="inline-flex items-center gap-2">
             <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: entry.color }} />

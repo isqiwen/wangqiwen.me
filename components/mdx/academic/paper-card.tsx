@@ -42,10 +42,10 @@ export function PaperCard({
   const body = children ?? summary;
 
   return (
-    <aside className="my-8 border-l-2 border-slate-300 pl-5 dark:border-slate-600">
+    <aside className="my-8 border-l-2 border-[var(--rule)] pl-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="font-semibold text-slate-950 dark:text-white">{title}</p>
+          <p className="font-semibold text-[var(--ink-strong)]">{title}</p>
           <p className={`mt-2 ${mdxMutedTextClass}`}>
             {authorList.length ? authorList.join(", ") : "Add authors"}
             {venue || year ? " · " : ""}
@@ -56,16 +56,16 @@ export function PaperCard({
         </div>
 
         {status ? (
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">{status}</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--ink-muted)]">{status}</p>
         ) : null}
       </div>
 
       {body ? (
-        <div className="mt-4 text-sm leading-7 text-slate-700 dark:text-slate-200">{body}</div>
+        <div className="mt-4 text-sm leading-7 text-[var(--ink)]">{body}</div>
       ) : null}
 
       {tagList.length ? (
-        <p className="mt-5 text-xs uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+        <p className="mt-5 text-xs uppercase tracking-[0.18em] text-[var(--ink-muted)]">
           Topics: {tagList.join(" · ")}
         </p>
       ) : null}
@@ -78,7 +78,7 @@ export function PaperCard({
               href={link.href}
               target="_blank"
               rel="noreferrer"
-              className="text-sm font-semibold text-slate-700 underline decoration-slate-300 underline-offset-4 transition hover:text-slate-950 dark:text-slate-200 dark:decoration-slate-600 dark:hover:text-white"
+              className="text-sm font-semibold text-[var(--ink)] underline decoration-[var(--link-underline)] underline-offset-4 transition hover:text-[var(--ink-strong)]"
             >
               {link.label}
             </a>

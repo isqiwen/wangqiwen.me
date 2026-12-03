@@ -5,6 +5,7 @@ import {
 } from "../surface";
 
 type BacktestChartProps = {
+  id?: string;
   title?: string;
   caption?: string;
   labels?: string[];
@@ -18,6 +19,7 @@ type BacktestChartProps = {
 };
 
 export function BacktestChart({
+  id,
   title,
   caption,
   labels = [],
@@ -102,7 +104,11 @@ export function BacktestChart({
   );
 
   return (
-    <figure className={`my-10 ${wide ? mdxBreakoutClass : ""}`.trim()}>
+    <figure
+      id={id}
+      data-reference-kind={id ? "chart" : undefined}
+      className={`my-10 scroll-mt-40 ${wide ? mdxBreakoutClass : ""}`.trim()}
+    >
       {title ? (
         <div className="mb-5">
           {title ? <p className="font-semibold text-[var(--ink-strong)]">{title}</p> : null}
@@ -254,7 +260,7 @@ export function BacktestChart({
 
 function LegendPill({ color, label }: { color: string; label: string }) {
   return (
-    <div className="inline-flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300">
+    <div className="inline-flex items-center gap-2 text-xs font-medium text-[var(--ink-muted)]">
       <span className="h-0.5 w-5" style={{ backgroundColor: color }} />
       {label}
     </div>
