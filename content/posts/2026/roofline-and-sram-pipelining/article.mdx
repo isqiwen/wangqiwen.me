@@ -1,0 +1,442 @@
+export const metadata = {
+  "title": "Roofline Bounds and Explicit SRAM Pipelining in a Layered AI Runtime",
+  "description": "How Roofline bounds, explicit 2 MB SRAM double-buffering, a unified C++20 IDevice HAL, and Perfetto trace verification expose where LLM inference kernels actually spend their time.",
+  "publishedAt": "2026-12-02",
+  "id": "roofline-and-sram-pipelining",
+  "status": "published",
+  "tags": [
+    "Heterogeneous Computing",
+    "AI Runtime",
+    "Systems & C++"
+  ],
+  "readingTimeMinutes": 10,
+  "summary": "Modeling Prefill versus Decode bottlenecks across CUDA and a simulated explicit-SRAM NPU inside a zero-dependency C++20 runtime.",
+  "series": "heterogeneous-ai-runtime",
+  "seriesOrder": 1
+};
+
+Peak TFLOP/s numbers sell accelerators, yet most real inference workloads spend their lives waiting on bytes rather than arithmetic. Even when a kernel *does* carry enough arithmetic intensity to saturate a matrix unit, an explicit-SRAM accelerator can still lose nearly half its throughput if DMA transfers and matrix instructions serialize behind coarse synchronization barriers.
+
+To study these mechanics without the opaque layers of a production framework, I built `Hetero Runtime Lab`: a zero-dependency C++20 runtime and compiler prototype spanning three backends behind one hardware abstraction layer—a reference **CPU** backend, a real **CUDA** backend (measured on an RTX 4060 Ti), and **SimNPU**, a functional and cycle-approximate virtual accelerator modeling 2 MiB of explicit on-chip SRAM, 256-byte-aligned DMA bursts, and a `16 × 16 × 16` Cube matrix unit.
+
+This essay traces how Roofline analysis, SRAM tile sizing, Ping/Pong double buffering, and three-layer trace verification fit together from first principles.
+
+## Prefill vs. Decode Roofline
+
+Under the classic Roofline model <Citation refId="williams-2009" label="[1]" />, attainable throughput <InlineMath tex="P_{\text{att}}" /> for any kernel is bounded jointly by the device's peak compute rate <InlineMath tex="P_{\text{peak}}" /> and the product of off-chip memory bandwidth <InlineMath tex="B_{\text{HBM}}" /> with the kernel's arithmetic intensity <InlineMath tex="I" /> (floating-point operations performed per byte moved across off-chip memory):
+
+<MathBlock
+  id="eq-roofline"
+  tex="P_{\text{att}}(I) = \min\!\left(P_{\text{peak}},\; B_{\text{HBM}} \cdot I\right), \qquad I_{\text{ridge}} = \frac{P_{\text{peak}}}{B_{\text{HBM}}}"
+  caption="Kernels with arithmetic intensity below the hardware ridge point are memory-bandwidth bound; kernels above the ridge point are compute bound."
+/>
+
+For a dense linear projection multiplying activations <InlineMath tex="A \in \mathbb{R}^{M \times K}" /> by weights <InlineMath tex="B \in \mathbb{R}^{K \times N}" /> in FP32 (<InlineMath tex="4" /> bytes per element), algorithmic arithmetic intensity is:
+
+<MathBlock
+  id="eq-gemm-ai"
+  tex="I_{\text{alg}}(M, N, K) = \frac{2MNK}{4\left(MK + KN + MN\right)}"
+  caption="Minimum off-chip memory traffic assuming every element of A, B, and C is touched once."
+/>
+
+During **LLM Decode**, each step generates one token per active sequence, collapsing <InlineMath tex="M" /> to the batch size (<InlineMath tex="M = 1" /> or <InlineMath tex="M = 8" />). For a `1024 × 1024` FP32 projection at <InlineMath tex="M = 1" />, the weight matrix <InlineMath tex="B" /> dominates traffic (`4 MiB`), yielding <InlineMath tex="I_{\text{alg}} \approx 0.50\;\text{FLOPs/Byte}" />—two orders of magnitude below modern ridge points. During **LLM Prefill**, the entire prompt executes simultaneously (<InlineMath tex="M = 128" /> or <InlineMath tex="512" />), reusing each loaded weight across hundreds of tokens and pushing <InlineMath tex="I_{\text{alg}}" /> up to `28.4–128.0 FLOPs/Byte`.
+
+<ExperimentSetup
+  title="Hardware Ceilings and GEMM Workload Setup"
+  dataset="Synthetic uniform [-1, 1] FP32 activations and weights (fixed RNG seed = 7) across K = 1024, N = 1024 projections"
+  split="Decode (M = 1, M = 8) vs. Prefill (M = 128, M = 512); warmed up prior to timed run"
+  compute="RTX 4060 Ti (CUDA: 22.0 TFLOP/s FP32, 288 GB/s GDDR6) · SimNPU-v1 (16.384 TFLOP/s FP32, 512 GB/s HBM, 2 MiB SRAM, 1.0 GHz)"
+  metrics={["Wall / Simulated Latency (μs)", "Achieved GFLOP/s", "Arithmetic Intensity (FLOPs/B)", "DMA ↔ CUBE Overlap (%)"]}
+  settings={[
+    { label: "CUDA Ridge Point", value: "22,000 / 288 = 76.4 FLOPs/Byte (FP32)" },
+    { label: "SimNPU-v1 Ridge Point", value: "16,384 / 512 = 32.0 FLOPs/Byte (FP32)" },
+    { label: "SimNPU Tile & Alignment", value: "128 × 128 × 128 FP32 tile (320 KiB double-buffered SRAM), 256B DMA burst alignment" },
+    { label: "Reference Verification", value: "CPU FP32 GoldenVerifier (Cosine > 0.99999, SNR > 80 dB)" },
+  ]}
+  notes="CUDA Decode measurements come directly from bench_gemm on an RTX 4060 Ti; SimNPU figures come from the deterministic analytical cycle model in SimNpuDevice::Gemm."
+/>
+
+Plotting both hardware roofs and our GEMM operating points on the same log-log plane makes the structural split immediately visible. Click any kernel point in <CrossReference target="fig-roofline-comparison" label="Figure 1" /> to inspect its bottleneck regime and efficiency relative to its device ceiling.
+
+<RooflineChart
+  id="fig-roofline-comparison"
+  title="Roofline Comparison: RTX 4060 Ti (CUDA) vs. SimNPU-v1 (FP32)"
+  description="Measured CUDA Decode scaling alongside SimNPU-v1 analytical operating points across K = N = 1024 GEMM shapes."
+  ceilings={[
+    {
+      label: "SimNPU-v1 (16.4T / 512 GB/s)",
+      peakGflops: 16384,
+      bandwidthGbps: 512,
+      color: "#1e3a5f",
+    },
+    {
+      label: "RTX 4060 Ti CUDA (22T / 288 GB/s)",
+      peakGflops: 22000,
+      bandwidthGbps: 288,
+      color: "#7c2d12",
+      dashed: true,
+    },
+  ]}
+  kernels={[
+    {
+      label: "CUDA Decode M=1",
+      intensity: 0.5,
+      gflops: 68.6,
+      ceiling: "RTX 4060 Ti CUDA (22T / 288 GB/s)",
+      color: "#7c2d12",
+      note: "Measured 30.5 μs wall time on RTX 4060 Ti; memory-bandwidth + launch-floor bound.",
+    },
+    {
+      label: "CUDA Decode M=8",
+      intensity: 3.94,
+      gflops: 548.4,
+      ceiling: "RTX 4060 Ti CUDA (22T / 288 GB/s)",
+      color: "#9a3412",
+      note: "Measured 30.6 μs wall time—identical latency to M=1 with 8.0x effective throughput.",
+    },
+    {
+      label: "SimNPU Decode M=1",
+      intensity: 0.5,
+      gflops: 253.3,
+      ceiling: "SimNPU-v1 (16.4T / 512 GB/s)",
+      color: "#1e3a5f",
+      note: "8.28 μs (8,280 cycles); pinned to the 512 GB/s HBM slope.",
+    },
+    {
+      label: "SimNPU Decode M=8",
+      intensity: 3.74,
+      gflops: 1885.9,
+      ceiling: "SimNPU-v1 (16.4T / 512 GB/s)",
+      color: "#2563eb",
+      note: "8.90 μs (8,896 cycles); 7.4x throughput at only +7.4% simulated latency.",
+    },
+    {
+      label: "SimNPU Prefill M=128 (Serial)",
+      intensity: 30.12,
+      gflops: 7943.8,
+      ceiling: "SimNPU-v1 (16.4T / 512 GB/s)",
+      color: "#8a4b08",
+      note: "33.79 μs without double buffering (0% DMA/Cube overlap); loses 48.5% to serialization bubbles.",
+    },
+    {
+      label: "SimNPU Prefill M=128 (Double-Buf)",
+      intensity: 30.12,
+      gflops: 13797.1,
+      ceiling: "SimNPU-v1 (16.4T / 512 GB/s)",
+      color: "#2d5a3d",
+      note: "19.46 μs with Ping/Pong double buffering (87.5% overlap); 1.74x speedup reaching 89.5% of roof.",
+    },
+  ]}
+  minIntensity={0.25}
+  maxIntensity={256}
+  minGflops={32}
+  maxGflops={32768}
+  caption="Log-log Roofline chart comparing measured RTX 4060 Ti Decode kernels against SimNPU-v1 Decode and Prefill tiles. Notice how batching moves Decode up the memory slope at nearly flat latency, while double buffering lifts Prefill vertically toward the ridge."
+/>
+
+Look closely at the RTX 4060 Ti Decode pair in <CrossReference target="fig-roofline-comparison" label="Figure 1" /> and the table below: raising batch size from `M = 1` to `M = 8` leaves single-kernel latency virtually unchanged (`30.5 μs` vs. `30.6 μs`) while multiplying achieved throughput by **`8.0×`** (`68.6` → `548.4 GFLOP/s`). The hardware spent the entire `30.5 μs` streaming the `4 MiB` weight matrix from GDDR6 plus kernel launch overhead; multiplying eight activation vectors instead of one rode along essentially for free.
+
+<MetricTable
+  title="Decode vs. Prefill GEMM Scaling (K = 1024, N = 1024, FP32)"
+  rowLabel="Backend & Shape"
+  metrics={[
+    { key: "latencyUs", label: "Latency (μs)", direction: "lower", format: "number" },
+    { key: "ai", label: "Effective AI", direction: "higher", format: "number" },
+    { key: "gflops", label: "Throughput (GF/s)", direction: "higher", format: "number" },
+    { key: "overlap", label: "DMA/Cube Overlap", direction: "higher", format: "percent" },
+    { key: "regime", label: "Regime" },
+  ]}
+  rows={[
+    {
+      label: "CUDA RTX 4060 Ti · M=1",
+      tag: "measured",
+      values: { latencyUs: 30.57, ai: 0.50, gflops: 68.6, overlap: "—", regime: "Memory-Bound" },
+      note: "bench_gemm single-token QKV projection",
+    },
+    {
+      label: "CUDA RTX 4060 Ti · M=8",
+      tag: "measured",
+      values: { latencyUs: 30.59, ai: 3.94, gflops: 548.4, overlap: "—", regime: "Memory-Bound" },
+      note: "8.0x throughput at flat latency (batching leverage)",
+    },
+    {
+      label: "SimNPU-v1 · M=1 (Double-Buf)",
+      tag: "simulated",
+      values: { latencyUs: 8.28, ai: 0.50, gflops: 253.3, overlap: 0.875, regime: "Memory-Bound" },
+      note: "8,280 cycles; 99.8% of 512 GB/s bandwidth roof",
+    },
+    {
+      label: "SimNPU-v1 · M=8 (Double-Buf)",
+      tag: "simulated",
+      values: { latencyUs: 8.90, ai: 3.74, gflops: 1885.9, overlap: 0.875, regime: "Memory-Bound" },
+      note: "8,896 cycles; 7.4x throughput at +7.4% latency",
+    },
+    {
+      label: "SimNPU-v1 · M=128 (Serial)",
+      tag: "simulated",
+      values: { latencyUs: 33.79, ai: 30.12, gflops: 7943.8, overlap: 0.0, regime: "Bubble-Bound" },
+      note: "33,792 cycles; DMA and Cube strictly alternate",
+    },
+    {
+      label: "SimNPU-v1 · M=128 (Double-Buf)",
+      tag: "simulated",
+      featured: true,
+      values: { latencyUs: 19.46, ai: 30.12, gflops: 13797.1, overlap: 0.875, regime: "Near-Ridge" },
+      note: "19,456 cycles; 1.74x speedup over serial execution",
+    },
+    {
+      label: "SimNPU-v1 · M=512 (Double-Buf)",
+      tag: "simulated",
+      values: { latencyUs: 77.82, ai: 30.12, gflops: 13797.1, overlap: 0.875, regime: "Tile-Pinned" },
+      note: "77,824 cycles; 128x128 tiling caps HBM AI despite M=512",
+    },
+  ]}
+  caption="Direct comparison of measured RTX 4060 Ti Decode latency against SimNPU-v1 cycle-approximate projections across identical FP32 shapes."
+/>
+
+## Layered C++20 Runtime & HAL
+
+Supporting both cache-managed GPUs and scratchpad-managed NPUs without duplicating compiler passes or test harnesses requires crisp layer boundaries. In `Hetero Runtime Lab`, workloads travel down five strictly separated stages:
+
+<ArchitectureDiagram
+  title="Compiler-to-HAL Execution Stack"
+  direction="LR"
+  nodes={[
+    {
+      id: "ir",
+      label: "Graph IR",
+      group: "Stage 1 · SSA & Shapes",
+      tone: "muted",
+    },
+    {
+      id: "passes",
+      label: "PassManager",
+      group: "Stage 2 · Fusion & Tiling",
+      tone: "default",
+    },
+    {
+      id: "mem",
+      label: "Memory Planner",
+      group: "Stage 3 · Lifetime Reuse",
+      tone: "default",
+    },
+    {
+      id: "lower",
+      label: "CommandLowering",
+      group: "Stage 4 · CommandPackets",
+      tone: "default",
+    },
+    {
+      id: "hal",
+      label: "Runtime & IDevice",
+      group: "Stage 5 · CPU / CUDA / SimNPU",
+      tone: "accent",
+    },
+  ]}
+  edges={[
+    { from: "ir", to: "passes", label: "topologically validated tensor graphs" },
+    { from: "passes", to: "mem", label: "fused ops, SRAM tile plans, and layouts" },
+    { from: "mem", to: "lower", label: "static buffer offsets or pooled allocations" },
+    { from: "lower", to: "hal", label: "engine-tagged CommandPacket streams and fences" },
+  ]}
+  caption="Keeping Graph IR, PassManager, and Memory Planning backend-agnostic lets the exact same Tiny-LLM graph run against CPU FP32 goldens, CUDA kernels, and SimNPU cycle simulation."
+/>
+
+Three runtime abstractions do most of the architectural heavy lifting:
+
+1. **Separating `Buffer` from `Tensor`.** `Buffer` owns physical memory via RAII with a backend-specific deleter, recording capacity, hardware burst alignment (`256 B` on `SimNPU`), `DeviceType`, and explicit `MemorySpace` (`Host`, `DeviceHBM`, or `DeviceSRAM`). `Tensor` holds only a `std::shared_ptr<Buffer>` plus `Shape`, `Strides`, `DType`, `Layout`, and `byte_offset`, making slicing and reshaping zero-copy `View()` operations.
+2. **Static planning versus event-bound deferred free.** Static graphs run through `StaticMemoryPlanner`, which computes tensor liveness intervals and packs disjoint buffers onto reusable fixed offsets—achieving zero runtime allocations. Dynamic workloads (such as variable-length KV cache blocks) use a size-classed caching allocator with split/coalesce and `256 B` alignment. Crucially, because device execution is asynchronous, a host-side destructor calling `free()` does *not* mean the DMA or Cube unit has finished reading that buffer; dynamic memory returns to the free list only after its bound synchronization `Event` retires (**deferred free**).
+3. **Explicit `CommandPacket` logging at the HAL boundary.** Every `IDevice` implementation exposes `Allocate`, `CopyH2D`, `CopyD2H`, `Gemm`, `Synchronize`, and `CommandLog()`. On `SimNPU`, every host transfer, on-chip tile load, matrix multiply, tile writeback, and fence appends a structured `CommandPacket` capturing engine name, tile shape, bytes moved, start cycle, and duration.
+
+### Layout Propagation and Quantization Regimes
+
+Hardware matrix units rarely consume plain row-major matrices at full efficiency. A Cube unit operating on `16 × 16` fractal blocks prefers tiled layouts such as `FractalNZ`, yet naively inserting a layout-transpose kernel before and after every operator adds extra HBM round-trips that wipe out the compute gain. The `PassManager` therefore treats layout and precision as graph-wide properties rather than local kernel flags:
+
+- **Offline weight packing.** Constant weights are converted to device-native fractal layouts once at compile time, paying zero runtime DMA cost.
+- **Activation layout propagation.** Activations carry their layout metadata across elementwise and normalization passes whenever downstream operators support it, eliminating redundant transpose barriers between adjacent layers.
+- **Regime-matched quantization.** Because Prefill and Decode sit on opposite sides of <CrossReference target="eq-roofline" label="Equation (1)" />, they reward different quantization schemes: Decode (`M = 1–8`) benefits most from **W4A16** weight-only compression—shrinking HBM weight traffic by up to `4×` while keeping activations in FP16—whereas compute-bound Prefill (`M ≥ 128`) benefits from **W8A8** integer matrix multiply backed by **INT32** accumulation to double or quadruple peak Cube throughput without overflowing accumulators.
+
+## SRAM Tiling and the Ridge Trap
+
+GPUs hide off-chip latency through hardware-managed L1/L2 caches and thousands of resident warps switching on stalls. Dedicated AI accelerators—TPUs, Ascend-style NPUs, and custom DSAs—make a different silicon trade-off <Citation refId="jouppi-2017" label="[2]" />: they strip away complex cache coherence hardware in favor of a large **software-managed scratchpad SRAM** (2 MiB in `SimNPU`), autonomous **DMA engines** enforcing strict address and length alignment (256 bytes), and wide **Cube matrix units** fed directly from SRAM.
+
+That puts tiling squarely on the compiler and runtime. For a GEMM tile of shape <InlineMath tex="(T_m, T_n, T_k)" /> using element width <InlineMath tex="b_{\text{elem}}" />, keeping an accumulator tile <InlineMath tex="C" /> resident in SRAM while Ping/Pong double-buffering input tiles <InlineMath tex="A" /> and <InlineMath tex="B" /> requires:
+
+<MathBlock
+  id="eq-sram-budget"
+  tex="b_{\text{elem}} \cdot \Bigl( 2\left(T_m T_k + T_k T_n\right) + T_m T_n \Bigr) \le S_{\text{SRAM}}"
+  caption="Double-buffered SRAM working-set constraint. Disabling double buffering replaces the factor of 2 with 1, halving input SRAM pressure at the cost of serializing DMA and compute."
+/>
+
+In `SimNpuDevice::Gemm`, the runtime starts at `128 × 128 × 128` and halves tile dimensions down to the `16 × 16 × 16` Cube granularity if the working set exceeds `S_SRAM`:
+
+```cpp
+// SRAM-aware tile selection and double-buffered cycle scheduling in SimNpuDevice::Gemm.
+const size_t double_mult = config_.enable_double_buffer ? 2U : 1U;
+auto sram_footprint = [&](int64_t tm, int64_t tn, int64_t tk) -> size_t {
+  return sizeof(float) *
+         (double_mult * static_cast<size_t>(tm * tk + tk * tn) +
+          static_cast<size_t>(tm * tn));
+};
+
+// For each K-tile inside an output (mi, ni) tile:
+const uint64_t dma_start = config_.enable_double_buffer
+    ? dma_engine_free
+    : std::max(dma_engine_free, cube_engine_free);
+const uint64_t dma_end    = dma_start + BytesToDmaCycles(load_bytes);
+const uint64_t cube_start = std::max(cube_engine_free, dma_end);
+const uint64_t cube_end   = cube_start + FlopsToCubeCycles(tile_flops);
+```
+
+For FP32 (`b_elem = 4 B`) and `T_m = T_n = T_k = 128`, <CrossReference target="eq-sram-budget" label="Equation (3)" /> evaluates to `4 × (2 × 32,768 + 16,384) = 327,680 bytes` (`320 KiB`), fitting comfortably inside 2 MiB SRAM.
+
+Now look at the **hidden Roofline trap** revealed by the last two rows of our benchmark table (`M = 128` vs. `M = 512`): why did throughput stay frozen at `13,797 GFLOP/s` when `M` quadrupled from `128` to `512`?
+
+Because on an explicit-SRAM accelerator without an inter-tile L2 cache, every output tile <InlineMath tex="(m_i, n_i)" /> reloads its stripes of <InlineMath tex="A" /> and <InlineMath tex="B" /> from HBM. Ignoring the small epilogue <InlineMath tex="C" /> writeback, the **effective tiled HBM arithmetic intensity** depends solely on tile geometry and data type—not on the global matrix size <InlineMath tex="M" />:
+
+<MathBlock
+  id="eq-tiled-ai"
+  tex="I_{\text{tiled}} \approx \frac{2\,T_m T_n T_k}{b_{\text{elem}}\left(T_m T_k + T_k T_n\right)} = \frac{2}{b_{\text{elem}}} \cdot \frac{T_m T_n}{T_m + T_n}"
+  caption="When output tiles stream independently from HBM, tile dimensions and element width cap effective arithmetic intensity regardless of global batch size."
+/>
+
+Substitute <InlineMath tex="T_m = T_n = 128" /> and <InlineMath tex="b_{\text{elem}} = 4" /> into <CrossReference target="eq-tiled-ai" label="Equation (4)" />:
+
+- Each K-tile performs `2 × 128³ = 4,194,304 FLOPs` (`256 cycles` on a `16,384 GFLOP/s` Cube at 1 GHz).
+- Each K-tile loads `4 × (128² + 128²) = 131,072 bytes` (`256 cycles` on a `512 GB/s` DMA at 1 GHz).
+- Tile arithmetic intensity is **exactly `32.0 FLOPs/Byte`**—dead-on SimNPU's ridge point! Adding the `65,536-byte` C-tile store across 8 K-tiles pulls net HBM intensity slightly below the ridge to `30.12 FLOPs/Byte`.
+
+This is why IO-aware tiling <Citation refId="dao-2022" label="[3]" /> and lower-precision storage matter so deeply on scratchpad hardware: even when a matrix has algorithmic intensity `128 FLOPs/Byte`, a `128 × 128` FP32 tile pins the hardware right at `30.12 FLOPs/Byte`. Pushing tiled intensity comfortably past the ridge requires either shrinking `b_elem` (FP16 doubles tiled intensity to `64 FLOPs/Byte`; W4A16 weight compression lifts Decode intensity up to `4×` on the memory slope) or enlarging output tiles to `256 × 256` (`1.25 MiB` double-buffered in FP32, still inside 2 MiB SRAM).
+
+## Ping/Pong Double Buffering
+
+Sitting right at the ridge point (`256 cycles` of DMA load matching `256 cycles` of Cube compute per tile) makes pipeline overlap the single biggest lever on realized performance.
+
+Consider one `128 × 128` output tile reducing across `K = 1024` (8 K-tiles of `128`, followed by a `128-cycle` `DMA Store C` writeback).
+
+### Serial Execution: Alternating Pipeline Bubbles
+
+When `enable_double_buffer = false`, a single SRAM slot holds the active `A` and `B` tiles. The DMA engine must wait for `CUBE` to finish reading the slot before prefetching the next tile, leaving each engine idle half the time:
+
+<TimelineTrace
+  id="trace-serial-pipeline"
+  title="SimNPU Single Output Tile (128×128, K=1024) — Serial Execution"
+  description="Single-buffered SRAM forces DMA loads and Cube MMA instructions to strictly alternate across all 8 K-tiles."
+  unit="cycles"
+  lanes={["DMA", "CUBE"]}
+  overlapLanes={["DMA", "CUBE"]}
+  events={[
+    { name: "Load K0", lane: "DMA", startUs: 0, durationUs: 256, detail: "128 KiB HBM→SRAM" },
+    { name: "MMA K0", lane: "CUBE", startUs: 256, durationUs: 256, detail: "4.19M FLOPs" },
+    { name: "Load K1", lane: "DMA", startUs: 512, durationUs: 256, detail: "128 KiB HBM→SRAM" },
+    { name: "MMA K1", lane: "CUBE", startUs: 768, durationUs: 256, detail: "4.19M FLOPs" },
+    { name: "Load K2", lane: "DMA", startUs: 1024, durationUs: 256, detail: "128 KiB HBM→SRAM" },
+    { name: "MMA K2", lane: "CUBE", startUs: 1280, durationUs: 256, detail: "4.19M FLOPs" },
+    { name: "Load K3", lane: "DMA", startUs: 1536, durationUs: 256, detail: "128 KiB HBM→SRAM" },
+    { name: "MMA K3", lane: "CUBE", startUs: 1792, durationUs: 256, detail: "4.19M FLOPs" },
+    { name: "Load K4", lane: "DMA", startUs: 2048, durationUs: 256, detail: "128 KiB HBM→SRAM" },
+    { name: "MMA K4", lane: "CUBE", startUs: 2304, durationUs: 256, detail: "4.19M FLOPs" },
+    { name: "Load K5", lane: "DMA", startUs: 2560, durationUs: 256, detail: "128 KiB HBM→SRAM" },
+    { name: "MMA K5", lane: "CUBE", startUs: 2816, durationUs: 256, detail: "4.19M FLOPs" },
+    { name: "Load K6", lane: "DMA", startUs: 3072, durationUs: 256, detail: "128 KiB HBM→SRAM" },
+    { name: "MMA K6", lane: "CUBE", startUs: 3328, durationUs: 256, detail: "4.19M FLOPs" },
+    { name: "Load K7", lane: "DMA", startUs: 3584, durationUs: 256, detail: "128 KiB HBM→SRAM" },
+    { name: "MMA K7", lane: "CUBE", startUs: 3840, durationUs: 256, detail: "4.19M FLOPs" },
+    { name: "Store C", lane: "DMA", startUs: 4096, durationUs: 128, detail: "64 KiB SRAM→HBM" },
+  ]}
+  caption="Serial execution completes in 4,224 cycles per output tile (33.79 μs across 8 N-tiles), achieving 0.0% DMA/Cube overlap and only 7,944 GFLOP/s."
+/>
+
+### Ping/Pong Double Buffering: Overlapping Memory and Compute
+
+Partitioning the input scratchpad into Ping and Pong banks lets the DMA engine prefetch tile `t + 1` into the idle bank while `CUBE` consumes tile `t` from the active bank, synchronized by lightweight per-tile `Fence` signals. Rendering the exact Chrome Trace (`ph: "X"`) timeline emitted by `SimNpuDevice` shows the bubble collapse immediately:
+
+<TimelineTrace
+  id="trace-double-buffer"
+  title="SimNPU Single Output Tile (128×128, K=1024) — Ping/Pong Double Buffering"
+  description="Direct Perfetto / Chrome Trace event stream showing back-to-back DMA prefetches overlapping Cube execution across Ping and Pong SRAM banks."
+  unit="cycles"
+  lanes={["DMA", "CUBE"]}
+  overlapLanes={["DMA", "CUBE"]}
+  traceEvents={[
+    { name: "Load K0 (Ping)", cat: "DMA", ph: "X", ts: 0, dur: 256, args: { bank: "Ping", bytes: 131072 } },
+    { name: "Load K1 (Pong)", cat: "DMA", ph: "X", ts: 256, dur: 256, args: { bank: "Pong", bytes: 131072 } },
+    { name: "MMA K0 (Ping)", cat: "CUBE", ph: "X", ts: 256, dur: 256, args: { bank: "Ping", flops: "4.19M" } },
+    { name: "Load K2 (Ping)", cat: "DMA", ph: "X", ts: 512, dur: 256, args: { bank: "Ping", bytes: 131072 } },
+    { name: "MMA K1 (Pong)", cat: "CUBE", ph: "X", ts: 512, dur: 256, args: { bank: "Pong", flops: "4.19M" } },
+    { name: "Load K3 (Pong)", cat: "DMA", ph: "X", ts: 768, dur: 256, args: { bank: "Pong", bytes: 131072 } },
+    { name: "MMA K2 (Ping)", cat: "CUBE", ph: "X", ts: 768, dur: 256, args: { bank: "Ping", flops: "4.19M" } },
+    { name: "Load K4 (Ping)", cat: "DMA", ph: "X", ts: 1024, dur: 256, args: { bank: "Ping", bytes: 131072 } },
+    { name: "MMA K3 (Pong)", cat: "CUBE", ph: "X", ts: 1024, dur: 256, args: { bank: "Pong", flops: "4.19M" } },
+    { name: "Load K5 (Pong)", cat: "DMA", ph: "X", ts: 1280, dur: 256, args: { bank: "Pong", bytes: 131072 } },
+    { name: "MMA K4 (Ping)", cat: "CUBE", ph: "X", ts: 1280, dur: 256, args: { bank: "Ping", flops: "4.19M" } },
+    { name: "Load K6 (Ping)", cat: "DMA", ph: "X", ts: 1536, dur: 256, args: { bank: "Ping", bytes: 131072 } },
+    { name: "MMA K5 (Pong)", cat: "CUBE", ph: "X", ts: 1536, dur: 256, args: { bank: "Pong", flops: "4.19M" } },
+    { name: "Load K7 (Pong)", cat: "DMA", ph: "X", ts: 1792, dur: 256, args: { bank: "Pong", bytes: 131072 } },
+    { name: "MMA K6 (Ping)", cat: "CUBE", ph: "X", ts: 1792, dur: 256, args: { bank: "Ping", flops: "4.19M" } },
+    { name: "MMA K7 (Pong)", cat: "CUBE", ph: "X", ts: 2048, dur: 256, args: { bank: "Pong", flops: "4.19M" } },
+    { name: "Store C", cat: "DMA", ph: "X", ts: 2304, dur: 128, args: { bytes: 65536 } },
+  ]}
+  caption="Ping/Pong double buffering cuts tile makespan from 4,224 cycles down to 2,432 cycles (1.74x speedup), achieving 87.5% DMA/Cube overlap and lifting effective throughput to 13,797 GFLOP/s."
+/>
+
+Comparing <CrossReference target="trace-serial-pipeline" label="Trace 1" /> and <CrossReference target="trace-double-buffer" label="Trace 2" /> also explains the exact remaining `10.5%` gap below the `15,420 GFLOP/s` Roofline ceiling:
+
+- Across 8 K-tiles, 7 full Cube intervals (`1,792 cycles`) overlap with DMA prefetches (`1,792 / 2,048 = 87.5%` overlap).
+- Only the initial prologue (`Load K0`, `256 cycles`) and final epilogue (`Store C`, `128 cycles`) stay exposed per output tile—`384` non-overlapped cycles out of `2,432`. Overlapping the epilogue `Store C` of tile `n` with the prologue `Load K0` of tile `n + 1` (by double-buffering `C` as well, costing an extra `64 KiB` of SRAM) closes that final gap.
+
+One more system-level observation shows up as soon as host transfers enter the trace: in single-operator demos where weights are copied across PCIe Gen4 x16 (`~25 GB/s`) before computing on HBM (`512 GB/s`), **`PCIE_DMA` consumes ~89% of end-to-end duration**. Keeping model weights and KV caches permanently resident in device HBM—and overlapping asynchronous H2D staging whenever host input arrives—matters far more than micro-optimizing a single kernel in isolation.
+
+## Three-Layer Co-Verification
+
+Anyone who has debugged a custom accelerator or early silicon bring-up knows that two failure classes dominate engineering time: **silent numerical drift** and **invisible pipeline stalls**. Treating both systematically requires pairing three verification artifacts on every run:
+
+1. **Numerical equivalence (`GoldenVerifier`).** Every backend runs against the same fixed-seed CPU FP32 reference and reports `max_abs`, `max_rel`, `Cosine Similarity`, `SNR (dB)`, and `worst_index`:
+   - *FP32 tolerance*: `Cosine > 0.99999`, `SNR > 80 dB`, `max_abs < 1e-4`.
+   - *FP16 / Quantized tolerance*: `Cosine > 0.999` (`> 0.99` for W4A16), `SNR > 25–40 dB`.
+   - When `Cosine` drops below `0.99`, `worst_index` provides an immediate fingerprint: errors clustered on multiples of `16`, `64`, or `256` almost always point to a tail-tile boundary bug or an unaligned `256 B` DMA burst; uniform corruption points to a layout mismatch (`FractalNZ` read as `RowMajor`), a missing cross-engine `Fence` causing RAW/WAR hazards, or low-bit accumulation without FP32/INT32 widening.
+2. **Command-stream snapshots (`IDevice::CommandLog()`).** When layer-wise bisection isolates the first diverging operator, dumping its exact `CommandPacket` sequence lets you reproduce the failure as a standalone single-operator test without re-running the whole model.
+3. **Perfetto timelines + Roofline attribution (`ChromeTraceWriter`).** Performance regressions follow a two-step triage tree: inspect the timeline first to separate **Host launch gaps** (cured by operator fusion or graph replay) from **engine bubbles** (cured by double buffering and finer fence granularity); once hardware lanes are saturated, project the kernel onto the Roofline chart to decide between bandwidth optimizations (fusion, W4A16 weight compression, coalesced layouts) and compute optimizations (tile tuning, bank-conflict elimination, matrix instruction mapping).
+
+<Callout type="note">
+  Operator fusion is not monotonically beneficial on explicit-SRAM hardware. Fusing memory-bound elementwise chains (such as `Residual + RMSNorm` or `Bias + SiLU + Mul`) eliminates entire HBM round-trips, whereas over-fusing compute-heavy stages can overflow SRAM capacity and force Ping/Pong double buffering to degrade back into serial single-buffering—losing up to 42% throughput in one step.
+</Callout>
+
+## Closing Takeaways
+
+Designing an AI runtime across heterogeneous backends is ultimately an exercise in making hardware constraints explicit rather than pretending all accelerators behave like cache-coherent CPUs:
+
+- **Let Roofline dictate optimization order.** Decode (`M = 1–8`) is overwhelmingly memory-bandwidth and launch-overhead bound; Prefill (`M ≥ 128`) lives near or above the compute ridge.
+- **Model SRAM capacity and tiled intensity explicitly.** Global matrix size does not guarantee compute-bound execution if small SRAM tiles pin effective HBM intensity to `T_m T_n / (2 (T_m + T_n))`.
+- **Measure overlap, not just busy time.** Moving from `0%` to `87.5%` DMA/Cube overlap via Ping/Pong double buffering delivers a `1.74×` speedup without changing a single floating-point operation.
+- **Pair every backend with golden math, command dumps, and timeline traces.** Co-verification turns mysterious bring-up failures into deterministic, inspectable bugs.
+
+<Bibliography title="References">
+  <BibliographyItem
+    id="williams-2009"
+    label="[1]"
+    title="Roofline: An Insightful Visual Performance Model for Multicore Architectures"
+    authors={["Samuel Williams", "Andrew Waterman", "David Patterson"]}
+    venue="Communications of the ACM"
+    year={2009}
+    note="Introduces arithmetic intensity, memory-versus-compute ceilings, and the hardware ridge point."
+  />
+  <BibliographyItem
+    id="jouppi-2017"
+    label="[2]"
+    title="In-Datacenter Performance Analysis of a Tensor Processing Unit"
+    authors={["Norman P. Jouppi", "Cliff Young", "Nishant Patil", "David Patterson", "et al."]}
+    venue="ISCA"
+    year={2017}
+    note="Canonical architecture analysis of explicit software-managed SRAM buffers, systolic matrix units, and Roofline bottlenecks in AI accelerators."
+  />
+  <BibliographyItem
+    id="dao-2022"
+    label="[3]"
+    title="FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness"
+    authors={["Tri Dao", "Daniel Y. Fu", "Stefano Ermon", "Atri Rudra", "Christopher Ré"]}
+    venue="NeurIPS"
+    year={2022}
+    note="Demonstrates how explicit SRAM tiling and minimizing HBM round-trips dominate wall-clock speed in Transformer workloads."
+  />
+</Bibliography>

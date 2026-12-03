@@ -1,0 +1,17 @@
+[
+  {
+    "slug": "futures-quant-stack",
+    "title": "Futures Quant Stack",
+    "description": "Designing a reproducible C++20 and Python futures research and trading stack—from immutable point-in-time data warehouses to deterministic execution."
+  },
+  {
+    "slug": "heterogeneous-ai-runtime",
+    "title": "Heterogeneous AI Runtime",
+    "description": "Engineering a layered C++20 runtime across CPU, CUDA, and simulated NPU backends: HAL abstractions, memory planning, async scheduling, and trace-driven debugging."
+  },
+  {
+    "slug": "kernels-and-compilers",
+    "title": "Kernels & Compilers",
+    "description": "From Roofline bounds and GEMM tiling to low-bit quantization and lightweight SSA graph optimization for LLM inference."
+  }
+]

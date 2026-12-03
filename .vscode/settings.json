@@ -1,0 +1,34 @@
+{
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": true,
+  "editor.tabSize": 2,
+  "editor.insertSpaces": true,
+  "files.eol": "\n",
+  "files.insertFinalNewline": true,
+  "css.lint.unknownAtRules": "ignore",
+  "tailwindCSS.includeLanguages": {
+    "mdx": "html"
+  },
+  "files.exclude": {
+    "**/.next": true,
+    "**/.pnpm-store": true,
+    "**/backups": true,
+    "**/dist": true
+  },
+  "files.watcherExclude": {
+    "**/.next/**": true,
+    "**/.pnpm-store/**": true,
+    "**/backups/**": true,
+    "**/dist/**": true,
+    "**/public/fonts/**": true
+  },
+  "search.exclude": {
+    "**/.next": true,
+    "**/.pnpm-store": true,
+    "**/backups": true,
+    "**/dist": true,
+    "**/node_modules": true,
+    "**/pnpm-lock.yaml": true,
+    "**/public/fonts": true
+  }
+}

@@ -1,0 +1,15 @@
+node_modules
+.pnpm-store/
+.next
+dist
+backups/
+.vercel
+.env
+.output
+tsconfig.tsbuildinfo
+.env.local
+.env.production
+.pnpm-debug.log
+TODO
+.env*.local
+public/fonts

@@ -1,0 +1,26 @@
+[
+  {
+    "name": "AI Runtime",
+    "slug": "ai-runtime"
+  },
+  {
+    "name": "Heterogeneous Computing",
+    "slug": "heterogeneous-computing"
+  },
+  {
+    "name": "Kernels & Compilers",
+    "slug": "kernels-and-compilers"
+  },
+  {
+    "name": "Quantitative Research",
+    "slug": "quantitative-research"
+  },
+  {
+    "name": "Systems & C++",
+    "slug": "systems-and-cpp"
+  },
+  {
+    "name": "Trading Systems",
+    "slug": "trading-systems"
+  }
+]

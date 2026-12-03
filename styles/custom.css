@@ -1,0 +1,234 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-latin-opsz-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-latin-opsz-italic.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Literata";
+  src: url("/fonts/literata-latin-opsz-normal.woff2") format("woff2");
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Literata";
+  src: url("/fonts/literata-latin-opsz-italic.woff2") format("woff2");
+  font-weight: 200 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@layer base {
+  :root {
+    font-family: "Inter", ui-sans-serif, system-ui, -apple-system,
+      BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB",
+      "Noto Sans CJK SC", "Noto Sans", "Microsoft YaHei", "Liberation Sans",
+      sans-serif;
+
+    -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+    -webkit-tap-highlight-color: transparent;
+
+    color-scheme: light;
+    --paper: #faf9f5;
+    --paper-translucent: rgba(250, 249, 245, 0.98);
+    --pill-bg: #f5f4ec;
+    --pill-border: #eceae0;
+    --surface: #f0eee6;
+    --surface-hover: rgba(20, 20, 19, 0.045);
+    --rule: #dedcd1;
+    --ink-strong: #141413;
+    --ink: #292826;
+    --ink-muted: #5e5d59;
+    --ink-subtle: #787670;
+    --accent: #141413;
+    --accent-hover: #000000;
+    --accent-soft: rgba(20, 20, 19, 0.06);
+    --link-underline: rgba(20, 20, 19, 0.3);
+    --selection-bg: #e5e1d6;
+    --selection-ink: #141413;
+    --inline-code-bg: #efece4;
+
+    /* Paper-native syntax palette (Anthropic editorial light) */
+    --code-bg: #f3f1ea;
+    --code-border: #e5e2d9;
+    --code-text: #1e1d1b;
+    --code-comment: #7a766e;
+    --code-keyword: #7c2d12;
+    --code-string: #2d5a3d;
+    --code-number: #8a4b08;
+    --code-function: #1e3a5f;
+    --code-punctuation: #6e6b64;
+    --code-deleted: #9f2a2a;
+    --code-inserted: #2d5a3d;
+
+    background-color: var(--paper);
+    color: var(--ink);
+  }
+
+  :root.dark {
+    color-scheme: dark;
+    --paper: #141413;
+    --paper-translucent: rgba(20, 20, 19, 0.98);
+    --pill-bg: #1c1b19;
+    --pill-border: rgba(250, 249, 245, 0.09);
+    --surface: #1e1d1b;
+    --surface-hover: rgba(250, 249, 245, 0.06);
+    --rule: rgba(250, 249, 245, 0.12);
+    --ink-strong: #faf9f5;
+    --ink: #dcd9d0;
+    --ink-muted: #a39f95;
+    --ink-subtle: #827e75;
+    --accent: #faf9f5;
+    --accent-hover: #ffffff;
+    --accent-soft: rgba(250, 249, 245, 0.085);
+    --link-underline: rgba(250, 249, 245, 0.3);
+    --selection-bg: rgba(250, 249, 245, 0.18);
+    --selection-ink: #faf9f5;
+    --inline-code-bg: #22211e;
+
+    /* Paper-native syntax palette (Anthropic editorial dark) */
+    --code-bg: #1b1a18;
+    --code-border: rgba(250, 249, 245, 0.1);
+    --code-text: #e8e5dc;
+    --code-comment: #8a867c;
+    --code-keyword: #e0916b;
+    --code-string: #8cc49b;
+    --code-number: #e3b372;
+    --code-function: #9cc0e8;
+    --code-punctuation: #969288;
+    --code-deleted: #e58c8c;
+    --code-inserted: #8cc49b;
+
+    background-color: var(--paper);
+    color: var(--ink);
+  }
+
+  ::selection {
+    background-color: var(--selection-bg);
+    color: var(--selection-ink);
+  }
+
+  [lang="en"] {
+    font-family: "Inter", ui-sans-serif, system-ui, -apple-system,
+      BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB",
+      "Noto Sans CJK SC", "Noto Sans", "Microsoft YaHei", "Liberation Sans",
+      sans-serif;
+  }
+
+  body {
+    line-height: 1.6;
+    font-weight: 400;
+    font-optical-sizing: auto;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  :root.pause-transitions * {
+    transition-duration: 0ms !important;
+  }
+
+  .post-prose {
+    font-family: "Literata", "Iowan Old Style", "Palatino Linotype", Georgia,
+      "PingFang SC", "Noto Serif CJK SC", serif;
+    font-size: 1.03125rem;
+    font-weight: 400;
+    font-optical-sizing: auto;
+    line-height: 1.68;
+    letter-spacing: -0.005em;
+    color: var(--ink-strong);
+    text-wrap: pretty;
+  }
+
+  @media (min-width: 640px) {
+    .post-prose {
+      font-size: 1.0625rem;
+    }
+  }
+
+  .post-prose :is(strong, b) {
+    font-weight: 560;
+    color: var(--ink-strong);
+  }
+
+  .post-prose :is(h1, h2, h3, h4, h5, h6) {
+    font-family: "Inter", ui-sans-serif, system-ui, -apple-system,
+      BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB",
+      "Noto Sans CJK SC", "Noto Sans", "Microsoft YaHei", "Liberation Sans",
+      sans-serif;
+    color: var(--ink-strong);
+    letter-spacing: -0.022em;
+    text-wrap: balance;
+  }
+
+  .post-prose :not(pre) > code {
+    font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
+      Consolas, monospace;
+    font-size: 0.78em;
+    letter-spacing: 0;
+    padding: 0.14em 0.38em;
+    border-radius: 5px;
+    background-color: var(--inline-code-bg);
+    border: 1px solid var(--rule);
+    color: var(--ink-strong);
+  }
+
+  .post-prose table {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  .editorial-link {
+    color: var(--ink-strong);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--link-underline);
+    text-decoration-skip-ink: auto;
+    transition: color 140ms ease, text-decoration-color 140ms ease;
+  }
+
+  .editorial-link:hover {
+    color: var(--accent);
+    text-decoration-color: var(--accent);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .post-list:has(.post-list-item:hover) .post-list-item:not(:hover) {
+      opacity: 0.45;
+    }
+  }
+}

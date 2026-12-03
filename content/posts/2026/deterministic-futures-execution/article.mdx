@@ -1,0 +1,365 @@
+export const metadata = {
+  "title": "Deterministic Execution in a Personal Futures Trading Stack",
+  "description": "How process-level state ownership, immutable point-in-time datasets, a write-ahead order ledger, and never-auto-resend semantics eliminate silent failure modes between futures research and live execution.",
+  "publishedAt": "2026-11-28",
+  "id": "deterministic-futures-execution",
+  "status": "published",
+  "tags": [
+    "Trading Systems",
+    "Quantitative Research",
+    "Systems & C++"
+  ],
+  "readingTimeMinutes": 12,
+  "summary": "Isolating state ownership, write-ahead order ledgers, and backtest-to-live reconciliation across a C++20 and Python futures stack.",
+  "series": "futures-quant-stack",
+  "seriesOrder": 1
+};
+
+Most personal systematic trading stacks do not fail because a signal stops working. They fail in the seam between research and execution: a script mutates historical bars in place, a client disconnect silently triggers a duplicate order, floating-point rounding drifts across margin calculations, or a desktop UI crash pulls down an active strategy mid-rebalance.
+
+Over the past year I have been building a personal futures research and execution stack (`Asterion Terminal`) around a single premise: **execution safety is a systems-architecture invariant, not a collection of application-level guardrails.** Rather than embedding broker APIs inside a research notebook or running a single monolithic trading server, the system is decomposed strictly by *state ownership and failure blast radius*.
+
+This essay walks through the core engineering decisions that keep research reproducible and live execution deterministic across C++20 services and Python strategy processes.
+
+## Process-Level State Ownership
+
+The first mistake in small trading systems is treating market data, historical storage, backtesting, and order routing as library modules inside one process. When a quote parser leaks memory, a chart query stalls an event loop, or a historical ingest job throws an unhandled exception, the execution path shares its fate.
+
+A cleaner boundary is **single-writer process ownership**: every piece of durable state belongs to exactly one process, and every other component interacts with it only by submitting explicit intents or reading versioned snapshots.
+
+<ArchitectureDiagram
+  title="Process Ownership and Failure Isolation"
+  direction="LR"
+  nodes={[
+    {
+      id: "market",
+      label: "Market",
+      group: "Quote Feed · C++20",
+      tone: "muted",
+    },
+    {
+      id: "warehouse",
+      label: "Warehouse",
+      group: "Immutable PIT Store · C++20",
+      tone: "default",
+    },
+    {
+      id: "lab",
+      label: "Lab",
+      group: "Research & Replay · Python",
+      tone: "default",
+    },
+    {
+      id: "trading",
+      label: "Trading",
+      group: "Ledger & Execution · C++20",
+      tone: "accent",
+    },
+  ]}
+  edges={[
+    { from: "market", to: "warehouse", label: "independent quote sessions and zero order code" },
+    { from: "warehouse", to: "lab", label: "pinned, checksummed point-in-time datasets" },
+    { from: "lab", to: "trading", label: "frozen strategy packages and shared risk code" },
+    { from: "trading", to: "market", label: "direct per-account broker execution and WAL state" },
+  ]}
+  caption="Each remote service runs under systemd with strict credential and network boundaries. Market, Warehouse, and Trading never call one another directly; the desktop terminal acts strictly as an operator shell."
+/>
+
+Four structural consequences follow directly from this split:
+
+1. **The quote path links zero order code.** `Market` connects to the broker market-data front using a dedicated quote-only account. It cannot place, cancel, or query live orders because the trade SDK is not even linked into its binary.
+2. **Historical storage holds zero broker credentials.** `Warehouse` ingests and normalizes exchange data into immutable, versioned datasets. An upgrade or outage in `Warehouse` has zero effect on open live sessions.
+3. **One C++ process owns one trading account.** Each broker account maps to an isolated `Trading` daemon that maintains its own direct market-data and trade-front connections. Closing the operator terminal—or stopping `Market`, `Warehouse`, and `Lab`—does not pause strategies, cancel resting quotes, or flatten positions.
+4. **Exclusive ledger binding prevents alias drift.** At startup, `Trading` acquires an exclusive file lock keyed on `(broker_id, investor_id)` and binds permanently to that account's journal directory. Even if an operator creates a second configuration alias pointing at the same account, the second process refuses to start rather than splitting risk state across two ledgers.
+
+Between machines, all RPC traffic between the operator terminal and remote services runs over mutual TLS 1.3 with pinned certificate fingerprints. Broker passwords, authorization codes, and upstream API tokens stay inside `systemd` encrypted credentials on the service host and never touch client workstations, logs, or versioned configuration files.
+
+## Reproducible Inputs and Warmup
+
+Research-to-production drift rarely happens all at once; it accumulates through tiny discrepancies. A backtest silently reads adjusted continuous prices while live execution trades unadjusted front-month contracts. A rolling window warms up from a third-party REST endpoint whose bar timestamps do not match the broker's session boundaries. Or an unpinned dependency upgrade changes how a rolling quantile handles ties.
+
+To close these gaps, the boundary between `Lab` and `Trading` treats both **data** and **code** as immutable artifacts:
+
+- **Frozen strategy packages.** When a backtest passes validation, deployment packages the exact frozen source snapshot recorded at run admission rather than whatever currently sits in a working tree. A static import analyzer verifies that the bundle (capped at 64 Python files and 512 KiB) relies exclusively on the offline runtime shipped alongside `Trading`—standard library, pinned NumPy/SciPy, Protobuf, and a compiled C++ sliding-operator library (`asterion_operators`)—so production hosts require no outbound internet access.
+- **Explicit input contracts.** Each package declares its `required_fields`, bar interval, universe mode (fixed contracts versus continuous lead contracts), and weight budget. Startup validation rejects incompatible combinations before subscribing to quotes—for example, forbidding daily fundamental snapshots on intraday strategies or term-structure fields on fixed-contract runs.
+- **Verified warmup without external network calls.** At runtime, a strategy subprocess receives bars from only two sanctioned sources: live bars aggregated by `Trading` directly from its own broker quote stream, and an explicit warmup prefix. That warmup prefix comes either from local recorded bars (`bars.sqlite`), a prior finished instance's raw input log, or a pinned `Warehouse` slice attached to the launch request and verified against its SHA-256 digest.
+
+Warmup replay obeys two strict rules: bars must arrive in strictly ascending timestamp order prior to the first live bar, and **warmup never emits orders**. Strategies must implement an explicit `ready(ctx)` predicate; until `ready(ctx)` returns `true`, every target emitted by the strategy is discarded.
+
+For continuous commodity series, lead-contract rolling uses prior-day open interest collected from live counter quotes, rolls strictly forward along the delivery calendar, applies ratio adjustment on the roll bar using previous settlement prices, and sequences execution to **close the expiring leg before opening the new leg**. If a roll boundary lacks settlement data or targets a contract outside the account's active whitelist, `Trading` terminates the strategy instance immediately instead of guessing.
+
+## Single Path and Pre-Trade Gates
+
+In `Trading`, a strategy subprocess never constructs an order ticket, never chooses a limit price, and never speaks to the broker SDK. It receives completed bars and emits **target positions (lots) or target portfolio weights**.
+
+Everything from that point downward—converting weights into integer lots against frozen equity (excluding unsettled positive floating profit), scaling down to respect a maximum margin ratio, splitting close-yesterday versus close-today instructions on SHFE/INE contracts, slicing orders larger than the per-ticket cap, and enforcing pre-trade safety—flows through a single C++ order-entry path shared identically by systematic strategies and manual operator commands.
+
+<MermaidDiagram
+  title="Sequential Pre-Trade Verification Pipeline"
+  wide={true}
+  chart={`flowchart LR
+    G1["1. Authorized & Synced\\nIn-memory auth + healthy WAL"] --> G2["2. Contract & Lot Spec\\nWhitelist, tick size, multiplier"]
+    G2 --> G3["3. Market & Price Band\\n10s fresh quote, limit band, dev cap"]
+    G3 --> G4["4. Risk & Compliance\\nGross caps, STP, delivery cutoff"]
+    G4 --> G5["5. WAL Commit\\nfsync journal before broker send"]
+  `}
+  caption="Every order—systematic or manual—must clear all five gates in order. Missing quotes, margin rates, or fund snapshots fail closed."
+/>
+
+Two details inside Gate 3 and Gate 4 catch failure modes that simplistic checks routinely miss:
+
+### Freshness, Self-Trade Prevention, and Delivery Cutoffs
+
+- **Dual-clock quote freshness.** A quote's age is measured from the *earlier* of its exchange timestamp and local host receipt time, expiring after 10 seconds. Quotes arriving more than 2 seconds ahead of the host clock or out of order are discarded outright, preventing stale or corrupted ticks from anchoring a limit price.
+- **Single-account self-trade prevention.** Before any limit order leaves the process, Gate 4 checks every resting in-flight and unconfirmed order on the opposite side of the same contract. If a new buy limit is greater than or equal to any resting sell limit (or vice versa), the order is rejected locally rather than risking an exchange wash-trade violation.
+- **Asymmetric risk gating between opens and closes.** Risk limits should never trap an account inside a losing or expiring position. Therefore, per-contract and account-wide position limits, open-order caps, intraday loss/drawdown/margin ceilings, daily cancel limits, and natural-person delivery-month cutoffs (including the 8-trading-day pre-delivery cutoff on INE crude oil and low-sulfur fuel oil, shared between `Trading` and `Lab` via an offline calendar table) restrict **opening orders only**. Risk-reducing closes remain exempt from those gates while still obeying per-order size limits, limit bands, price-deviation bounds, self-trade prevention, and closable-quantity checks.
+
+<Definition id="def-gross-exposure" label="1" title="Conservative Gross Exposure Accounting">
+  For any instrument <InlineMath tex="i" />, risk capacity is counted on a gross, non-netting basis across confirmed exchange positions, in-flight opening orders, unconfirmed orders whose broker fate is unknown, and fills not yet reconciled against the broker position snapshot.
+</Definition>
+
+Formalizing <CrossReference target="def-gross-exposure" label="Definition 1" />, the conservative exposure <InlineMath tex="E_i" /> evaluated by Gate 4 is:
+
+<MathBlock
+  id="eq-gross-exposure"
+  tex="E_i = \left(Q_i^{\text{long}} + Q_i^{\text{short}}\right) + Q_i^{\text{inflight,open}} + Q_i^{\text{unconfirmed}} + Q_i^{\text{unreconciled,open}}"
+  caption="Long and short lots are summed without netting. Unconfirmed orders continue occupying full exposure across trading sessions until manually verified against the broker."
+/>
+
+When an order would cause <InlineMath tex="E_i + q_{\text{new}}" /> to exceed the per-contract limit or <InlineMath tex="\sum_j E_j + q_{\text{new}}" /> to exceed the account total limit, Gate 4 rejects it immediately. Furthermore, if any instrument currently holds unreconciled fills, new opens on that contract pause automatically until position reconciliation catches up.
+
+## Write-Ahead Order Ledger
+
+Consider the classic distributed-systems hazard in order routing: if an engine sends an order over TCP and writes to disk *after* receiving an acknowledgment, a crash or packet drop in that microsecond window leaves the local database believing zero orders exist while the exchange holds live risk.
+
+Transaction-processing systems solved this decades ago with write-ahead logging <Citation refId="gray-reuter-1993" label="[1]" />. In `Trading`, **every order intent, cancel request, authorization grant, and risk-policy revision is durably appended to `journal.sqlite` before a single byte touches the broker API.** If the journal write or integrity check fails, the account immediately transitions into recovery mode and refuses all regular operations until an operator inspects the ledger and reopens the session.
+
+Equally critical is what happens *after* a write succeeds but the transport outcome becomes ambiguous:
+
+- **Never auto-resend.** On disconnect, timeout, lost reply, or process restart, `Trading` never automatically re-submits an order or cancel request. Retrying with the same `request_id` returns the persisted status idempotently; retrying the same `request_id` with altered parameters or policy version fails explicitly with `CONFLICT`.
+- **Separate local SDK rejection from wire ambiguity.** When the broker SDK returns a synchronous local error (for example, CTP negative return codes `-1`, `-2`, or `-3` indicating no connection or flow-control throttle before transmission), the packet is guaranteed never to have reached the exchange. The journal records `NOT_SENT` and safely releases risk capacity. By contrast, if the SDK accepts the call (`0`) and no broker response arrives before timeout or disconnect, the wire fate is genuinely unknowable.
+- **Unconfirmed isolation.** Any journaled order whose wire fate cannot be proven transitions to `UNCONFIRMED`. While any `UNCONFIRMED` order exists on an account, it occupies full position and margin capacity in <CrossReference target="eq-gross-exposure" label="Equation (1)" />—even across trading days—**all new strategy planning (including closes) freezes**, and risk-policy edits are blocked until the operator checks the broker statement and explicitly marks the order verified.
+
+<Algorithm
+  id="alg-wal-dispatch"
+  label="1"
+  title="Write-Ahead Order Dispatch and Unconfirmed Isolation"
+  input="order intent O with idempotency key request_id, current risk policy P"
+  output="idempotent OrderReceipt or explicit Rejection"
+  emphasizedSteps={[4, 6, 11, 13]}
+  steps={[
+    { statement: "if journal.has(O.request_id) then", comment: "idempotency guard" },
+    { statement: "return verify_payload_or_conflict(journal.get(O.request_id), O, P)", indent: 1 },
+    { statement: "assert account.authorized_in_memory and account.unconfirmed_count == 0" },
+    { statement: "assert pass_five_pretrade_gates(O, P, live_quote, gross_exposure)" },
+    { statement: "journal.append_and_fsync(PENDING_SEND, O, P.version)", comment: "log before send" },
+    { statement: "if journal_write_failed then enter_recovery_mode(); return ERROR" },
+    { statement: "rc <- broker_sdk.submit_limit_order(O)" },
+    { statement: "if rc < 0 then", comment: "guaranteed not transmitted on wire" },
+    { statement: "journal.append_and_fsync(NOT_SENT, O.id, rc)", indent: 1 },
+    { statement: "release_pending_exposure(O); return REJECTED_LOCAL", indent: 1 },
+    { statement: "journal.append_and_fsync(SENT_AWAITING_ACK, O.id)" },
+    { statement: "if timeout_or_disconnect_before_broker_ack(O.id) then" },
+    { statement: "journal.append_and_fsync(UNCONFIRMED, O.id)", indent: 1, comment: "retain exposure across days" },
+    { statement: "freeze_strategy_planning(); block_policy_edits(); emit_alert()", indent: 1 },
+    { statement: "return OrderReceipt(O.id, current_state)" },
+  ]}
+  caption="Deterministic single-path dispatch guarantees at-most-once transmission per intent without relying on broker deduplication."
+/>
+
+Authorization follows the same fail-closed philosophy: **trading authorization exists strictly in `Trading` process memory.** Restarting `Trading`, revoking authorization, editing a risk policy, or tripping journal recovery invalidates authorization immediately, requiring the operator to confirm the account identity and re-grant permission explicitly.
+
+At the numeric layer, all prices, lot quantities, fees, and cash balances flow through an 8-decimal fixed-point `Decimal` type in `asterion_base` rather than binary IEEE-754 doubles, avoiding binary representation drift during tick-alignment checks and cent-rounded settlement math:
+
+```cpp
+// Simplified C++20 representation of fixed-point tick & dispatch invariants.
+struct Decimal {
+  static constexpr int64_t kScale = 100'000'000LL;  // 1e8 fixed precision
+  int64_t raw = 0;
+
+  constexpr bool IsAlignedToTick(Decimal tick) const noexcept {
+    return tick.raw > 0 && (raw % tick.raw) == 0;
+  }
+  constexpr bool WithinBand(Decimal lower, Decimal upper) const noexcept {
+    return raw >= lower.raw && raw <= upper.raw;
+  }
+};
+
+enum class DispatchStatus : uint8_t {
+  kNotSent,         // Local gate failure or SDK rc < 0; safe to release quota
+  kSentAwaitingAck, // Broker SDK accepted packet; awaiting exchange callback
+  kUnconfirmed,     // Disconnect/timeout before ack; freezes strategy planning
+  kAcknowledged,    // Exchange order reference recorded in journal
+};
+```
+
+## Bounded Execution Controls
+
+Between a target lot delta and a resting limit order sits real market microstructure: bid-ask spreads widen momentarily, a contract's depth dries up, or a parent clip exceeds the per-ticket lot limit. Execution options therefore have to remain **bounded and auditable**:
+
+- **Passive-first default with bounded aggression.** By default, buys join the best ask and sells join the best bid. Optional `aggressive_ticks` (`0–5`) improves fill probability while staying clamped inside the daily price limit and still subject to Gate 3's deviation bound.
+- **Spread gating.** `max_spread_ticks` (`0–50`) holds back crossing or repricing whenever the bid-ask spread blows out or opposing depth disappears, resuming automatically once liquidity tightens (exempting limit-down buys, limit-up sells, and manual emergency flattens).
+- **Finite cancel-before-replace repricing.** Optional `max_reprices` (`0–5`) operates *only* on exchange-confirmed resting orders when zero unconfirmed orders exist. Every reprice writes a cancel intent to the WAL, waits for confirmed cancellation, decrements the per-contract daily cancel budget, and only then dispatches a fresh order—never overlapping two live orders for the same leg.
+- **Mini-TWAP slicing.** Optional `twap_slices` (`1–10`) splits a single-contract delta into integer-lot slices spaced over `1–60 s` (capped at a 5-minute batch window), re-validating fresh 10-second quotes and full risk gates before every slice.
+
+Combined with an aggregate rate ceiling of 5 order/cancel submissions per second across the account, this keeps execution responsive without ever resembling an unbounded retry loop.
+
+## Post-Close Reconciliation
+
+Even a rock-solid execution engine loses value if its fills cannot be reconciled cleanly against the research simulator <Citation refId="lopez-de-prado-2018" label="[2]" />. To minimize structural divergence, `Trading` and `Lab`'s backtest engine (`FuturesAccount` + `PaperExecution`) share the same C++ order-limit code, the same fixed-point `Decimal` accounting rules, and the same offline delivery-calendar tables.
+
+In backtests, historical margin rates and exchange fees come strictly from the pinned dataset's settlement tables; if a contract lacks a required margin or close-today fee on a day that triggers one, the simulation **aborts instead of defaulting to zero**. Fills occur strictly on the subsequent bar (`bar N` signal executes on `bar N+1`), constrained to at most 10% of bar volume and blocked on locked limit-up/limit-down bars.
+
+Every day after market close, `reconcile` replays the exact recorded bar stream from `runs/<instance>.sqlite` through the paper engine and pairs every simulated trade against the live account journal. We measure signed adverse execution slippage in basis points following standard implementation-shortfall conventions <Citation refId="kissell-2013" label="[3]" />:
+
+<MathBlock
+  id="eq-slippage-bps"
+  tex="s_{\text{bps}} = 10^{4} \cdot \sigma \cdot \frac{p_{\text{live}} - p_{\text{ref}}}{p_{\text{ref}}}, \qquad \sigma = \begin{cases} +1 & \text{buy} \\ -1 & \text{sell} \end{cases}"
+  caption="Positive basis points indicate adverse slippage (buying higher or selling lower than the paper reference); negative values indicate price improvement."
+/>
+
+<ReconciliationTable
+  id="tbl-reconciliation"
+  title="Illustrative Post-Close Execution Reconciliation Blotter"
+  description="Representative single-session audit comparing paper replay fills against live broker executions across five domestic commodity contracts (5 bps drift alert threshold)."
+  referenceLabel="Paper Replay"
+  actualLabel="Live Fill"
+  priceDecimals={1}
+  currencySymbol="¥"
+  slippageThresholdBps={5}
+  rows={[
+    {
+      timestamp: "09:05:01",
+      instrument: "SHFE.rb2701",
+      side: "buy",
+      refPrice: 3412.0,
+      actualPrice: 3413.0,
+      refQty: 6,
+      actualQty: 6,
+      pnlDelta: -60,
+      note: "1 tick adverse on open-bar cross",
+    },
+    {
+      timestamp: "09:30:02",
+      instrument: "SHFE.cu2701",
+      side: "sell",
+      refPrice: 74280.0,
+      actualPrice: 74290.0,
+      refQty: 2,
+      actualQty: 2,
+      pnlDelta: 100,
+      note: "Passive bid queue price improvement",
+    },
+    {
+      timestamp: "10:30:03",
+      instrument: "DCE.i2701",
+      side: "buy",
+      refPrice: 782.5,
+      actualPrice: 787.0,
+      refQty: 4,
+      actualQty: 4,
+      pnlDelta: -1800,
+      note: "Fast break after break-reopen; 2nd reprice leg",
+    },
+    {
+      timestamp: "13:35:01",
+      instrument: "SHFE.ag2702",
+      side: "sell",
+      refPrice: 7640.0,
+      actualPrice: 7638.0,
+      refQty: 4,
+      actualQty: 3,
+      pnlDelta: -90,
+      note: "4th lot clipped by 10s leg timeout on thin bid",
+    },
+    {
+      timestamp: "14:15:02",
+      instrument: "INE.sc2701",
+      side: "buy",
+      refPrice: 546.8,
+      actualPrice: null,
+      refQty: 2,
+      actualQty: 0,
+      pnlDelta: 0,
+      note: "Held back by max_spread_ticks guard; batch expired",
+    },
+    {
+      timestamp: "14:45:01",
+      instrument: "SHFE.au2702",
+      side: "sell",
+      refPrice: 618.4,
+      actualPrice: 618.2,
+      refQty: 2,
+      actualQty: 2,
+      pnlDelta: -400,
+      note: "Matched within 3.2 bps tolerance",
+    },
+  ]}
+  caption="Illustrative post-close blotter constructed to show all four diagnostic states (MATCH, DRIFT, PARTIAL, MISSED) surfaced by daily reconciliation."
+/>
+
+Looking at <CrossReference target="tbl-reconciliation" label="Table 1" />, notice how the four diagnostic classes separate *engineering bugs* from *market microstructure*:
+
+- `MATCH` confirms bar alignment, contract selection, lot sizing, and price direction are locked between `Lab` and `Trading`.
+- `DRIFT` (`DCE.i2701`, `+57.5 bps`) flags execution latency or excessive aggressiveness right after session reopen—actionable through `twap_slices` or `aggressive_ticks` tuning.
+- `PARTIAL` (`SHFE.ag2702`, `3/4` lots) reveals queue exhaustion inside the 10-second per-leg window, verifying that partial fills were recorded and remaining opens were not blindly duplicated.
+- `MISSED` (`INE.sc2701`, `0/2` lots) confirms that `max_spread_ticks` intentionally declined to cross a temporarily wide book rather than absorbing hidden impact.
+
+<Callout type="important">
+  A backtest does not need to predict every basis point of queue dynamics to be trustworthy. What matters is that every deviation between paper replay and live fills has a deterministic, logged cause—bar timestamp, roll ratio, spread gate, or volume cap—rather than unexplained state drift.
+</Callout>
+
+## Fault Grading and Containment
+
+Not every runtime failure deserves the same response. Terminating a live strategy over a single rejected contract on a thin bar creates unnecessary churn, while letting a buggy Python strategy keep submitting garbage targets risks blowing through daily cancel quotas. `Trading` therefore partitions faults into two crisp tiers:
+
+- **Internal strategy faults terminate the instance.** An uncaught Python exception, a batch taking longer than 2 seconds, malformed targets, a weight-budget breach, or a roll onto an unlisted contract stops the strategy subprocess immediately, requests cancellation of all its resting orders, and leaves existing positions untouched for operator review.
+- **External market or broker rejections stay scoped to one instrument.** A single-contract risk rejection, missing opposing quote, spread-gate timeout, or exchange rejection drops *only* that instrument for the current rebalance batch (and holds back any paired open leg if a closing/roll leg on that contract failed, preventing double exposure), emits a deduplicated host webhook alert, and lets the rest of the portfolio proceed normally.
+
+Similarly, operator interventions are separated into **three strictly orthogonal controls** that are never silently conflated:
+
+1. **Pause New Opens** — blocks opening orders at the dispatch gate while still permitting risk-reducing closes; the instance keeps running and can be resumed immediately.
+2. **Flatten** — sends zero-lot targets for selected contracts through the exact same single order-entry path (requiring a fresh 10-second quote) and automatically engages Pause New Opens.
+3. **Stop Strategy & Cancel** — cancels the instance's resting orders and terminates the subprocess, **without** flattening positions and **without** revoking account authorization.
+
+Finally, because the strategy runs in a supervised Python subprocess rather than inside the C++ ledger process, OS-level containment backs up the logical boundary. On Linux hosts, the strategy subprocess runs with a hard memory ceiling (`MemoryMax`, `MemorySwapMax=0`, `oom_score_adj=500`), a 64-descriptor limit, and forbidden child process/thread creation. If a numerical bug triggers an out-of-memory spike, the kernel reaps only the strategy subprocess while the C++ `Trading` daemon stays alive to log the fault, cancel resting orders, and reconcile exchange callbacks.
+
+## Closing Takeaways
+
+Building a personal futures stack that you are genuinely comfortable leaving unattended overnight has very little to do with clever abstractions and almost everything to do with eliminating ambiguous states:
+
+- Give every durable ledger, historical store, and quote session **one process owner**.
+- Freeze data versions, strategy code, and warmup digests so research and live execution observe the **same contract history**.
+- Route every order through **one C++ pre-trade pipeline** backed by fixed-point math and a **write-ahead journal**.
+- Treat wire ambiguity as **`UNCONFIRMED`**, never as permission to retry.
+- Run **post-close reconciliation** every trading day so microstructure friction never masks an accounting bug.
+
+<Bibliography title="References">
+  <BibliographyItem
+    id="gray-reuter-1993"
+    label="[1]"
+    title="Transaction Processing: Concepts and Techniques"
+    authors={["Jim Gray", "Andreas Reuter"]}
+    venue="Morgan Kaufmann"
+    year={1993}
+    note="Foundational treatment of write-ahead logging (WAL), crash recovery, and idempotent request processing."
+  />
+  <BibliographyItem
+    id="lopez-de-prado-2018"
+    label="[2]"
+    title="Advances in Financial Machine Learning"
+    authors="Marcos López de Prado"
+    venue="Wiley"
+    year={2018}
+    note="Discusses point-in-time futures roll adjustments, backtest overfitting, and structural causes of research-to-live divergence."
+  />
+  <BibliographyItem
+    id="kissell-2013"
+    label="[3]"
+    title="The Science of Algorithmic Trading and Portfolio Management"
+    authors="Robert Kissell"
+    venue="Academic Press"
+    year={2013}
+    note="Standard formulation of implementation shortfall, signed execution slippage, and liquidity-aware slicing."
+  />
+</Bibliography>

@@ -1,0 +1,130 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Dev Server",
+      "type": "shell",
+      "command": "pnpm dev",
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "next-dev",
+        "pattern": {
+          "regexp": "^$"
+        },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "^\\s*▲ Next\\.js",
+          "endsPattern": "Ready in"
+        }
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "Check",
+      "type": "shell",
+      "command": "pnpm check",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": ["$tsc", "$eslint-stylish"],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true
+      }
+    },
+    {
+      "label": "Test: Unit",
+      "type": "shell",
+      "command": "pnpm test",
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true
+      }
+    },
+    {
+      "label": "Test: VPS Scripts",
+      "type": "shell",
+      "command": "for s in scripts/vps/*.sh; do bash -n \"$s\"; done && bats tests/vps",
+      "group": "test",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true
+      }
+    },
+    {
+      "label": "Sync Posts",
+      "type": "shell",
+      "command": "pnpm sync:posts",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true
+      }
+    },
+    {
+      "label": "New Post",
+      "type": "process",
+      "command": "pnpm",
+      "args": [
+        "new:post",
+        "--id",
+        "${input:postId}",
+        "--title",
+        "${input:postTitle}",
+        "--description",
+        "${input:postDescription}"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true
+      }
+    },
+    {
+      "label": "Build & Smoke Test",
+      "detail": "Stop Dev Server first so .next is not clobbered during production build.",
+      "type": "shell",
+      "command": "bundle=\"$(mktemp -d)\" && trap 'rm -rf \"$bundle\"; pnpm sync:posts -- --silent' EXIT && pnpm build && pnpm sync:posts -- --published-only --silent && node scripts/vps/assemble-artifact.cjs . \"$bundle\" && SMOKE_APP_DIR=\"$bundle\" pnpm test:smoke",
+      "group": "build",
+      "problemMatcher": ["$tsc"],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true
+      }
+    }
+  ],
+  "inputs": [
+    {
+      "id": "postId",
+      "type": "promptString",
+      "description": "Article slug (lowercase kebab-case, e.g. verifiable-releases)"
+    },
+    {
+      "id": "postTitle",
+      "type": "promptString",
+      "description": "Article title"
+    },
+    {
+      "id": "postDescription",
+      "type": "promptString",
+      "description": "Short article description"
+    }
+  ]
+}

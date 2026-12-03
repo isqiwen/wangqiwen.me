@@ -1,0 +1,40 @@
+{
+  "posts": [
+    {
+      "id": "roofline-and-sram-pipelining",
+      "title": "Roofline Bounds and Explicit SRAM Pipelining in a Layered AI Runtime",
+      "description": "How Roofline bounds, explicit 2 MB SRAM double-buffering, a unified C++20 IDevice HAL, and Perfetto trace verification expose where LLM inference kernels actually spend their time.",
+      "summary": "Modeling Prefill versus Decode bottlenecks across CUDA and a simulated explicit-SRAM NPU inside a zero-dependency C++20 runtime.",
+      "series": "heterogeneous-ai-runtime",
+      "seriesOrder": 1,
+      "publishedAt": "2026-12-02",
+      "updatedAt": null,
+      "status": "published",
+      "tags": [
+        "Heterogeneous Computing",
+        "AI Runtime",
+        "Systems & C++"
+      ],
+      "readingTimeMinutes": 10,
+      "path": "/2026/roofline-and-sram-pipelining"
+    },
+    {
+      "id": "deterministic-futures-execution",
+      "title": "Deterministic Execution in a Personal Futures Trading Stack",
+      "description": "How process-level state ownership, immutable point-in-time datasets, a write-ahead order ledger, and never-auto-resend semantics eliminate silent failure modes between futures research and live execution.",
+      "summary": "Isolating state ownership, write-ahead order ledgers, and backtest-to-live reconciliation across a C++20 and Python futures stack.",
+      "series": "futures-quant-stack",
+      "seriesOrder": 1,
+      "publishedAt": "2026-11-28",
+      "updatedAt": null,
+      "status": "published",
+      "tags": [
+        "Trading Systems",
+        "Quantitative Research",
+        "Systems & C++"
+      ],
+      "readingTimeMinutes": 12,
+      "path": "/2026/deterministic-futures-execution"
+    }
+  ]
+}
