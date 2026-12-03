@@ -5,6 +5,7 @@ import {
   mdxBreakoutClass,
   mdxEmptyStateClass,
   mdxMutedTextClass,
+  mdxProseColumnClass,
 } from "../surface";
 
 export type RooflineCeiling = {
@@ -215,7 +216,7 @@ export function RooflineChart({
       className={`my-10 scroll-mt-40 font-sans ${wide ? mdxBreakoutClass : ""}`.trim()}
     >
       {title || description ? (
-        <div className="mb-4">
+        <div className={`mb-4 ${mdxProseColumnClass}`}>
           {title ? (
             <p className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink-strong)]">
               {title}
@@ -445,6 +446,10 @@ export function RooflineChart({
                   fontFamily="IBM Plex Mono, monospace"
                   fontWeight={isSelected ? "500" : "400"}
                   fill={isSelected ? "var(--ink-strong)" : "var(--ink-muted)"}
+                  stroke="var(--paper)"
+                  strokeWidth="4"
+                  strokeLinejoin="round"
+                  paintOrder="stroke"
                 >
                   {kernel.label}
                 </text>
@@ -514,7 +519,7 @@ export function RooflineChart({
       ) : null}
 
       {caption ? (
-        <figcaption className={`mt-3 ${mdxMutedTextClass}`}>
+        <figcaption className={`mt-3 ${mdxProseColumnClass} ${mdxMutedTextClass}`}>
           {caption}
         </figcaption>
       ) : null}

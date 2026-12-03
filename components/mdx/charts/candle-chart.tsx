@@ -14,6 +14,7 @@ import {
   mdxEmptyStateClass,
   mdxMutedTextClass,
   mdxPanelClass,
+  mdxProseColumnClass,
 } from "../surface";
 
 export type CandleBar = {
@@ -480,7 +481,7 @@ export function CandleChart({
       )}
 
       {caption ? (
-        <figcaption className={`mt-3 ${mdxMutedTextClass}`}>
+        <figcaption className={`mt-3 ${mdxProseColumnClass} ${mdxMutedTextClass}`}>
           {caption}
         </figcaption>
       ) : null}

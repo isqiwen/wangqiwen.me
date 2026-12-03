@@ -2,6 +2,7 @@ import {
   mdxBreakoutClass,
   mdxEmptyStateClass,
   mdxMutedTextClass,
+  mdxProseColumnClass,
 } from "../surface";
 
 type BacktestChartProps = {
@@ -110,7 +111,7 @@ export function BacktestChart({
       className={`my-10 scroll-mt-40 font-sans ${wide ? mdxBreakoutClass : ""}`.trim()}
     >
       {title ? (
-        <div className="mb-5">
+        <div className={`mb-5 ${mdxProseColumnClass}`}>
           {title ? <p className="font-semibold text-[var(--ink-strong)]">{title}</p> : null}
         </div>
       ) : null}
@@ -253,7 +254,7 @@ export function BacktestChart({
           })}
         </svg>
       </div>
-      {caption ? <figcaption className={`mt-4 ${mdxMutedTextClass}`}>{caption}</figcaption> : null}
+      {caption ? <figcaption className={`mt-4 ${mdxProseColumnClass} ${mdxMutedTextClass}`}>{caption}</figcaption> : null}
     </figure>
   );
 }

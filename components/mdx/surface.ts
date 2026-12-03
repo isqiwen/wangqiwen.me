@@ -10,6 +10,10 @@ export const mdxPanelClass =
 export const mdxBreakoutClass =
   "md:relative md:left-1/2 md:w-[min(48rem,calc(100vw-3rem))] md:-translate-x-1/2 lg:w-[min(56rem,calc(100vw-6rem))] min-[1200px]:w-[min(60rem,calc(100vw-8rem))]";
 
+// Locks figure titles, descriptions, and captions back to the central 40rem
+// reading column so editorial prose aligns cleanly above and below wide visuals.
+export const mdxProseColumnClass = "mx-auto w-full max-w-[40rem]";
+
 export const mdxInsetClass =
   "rounded-lg border border-[var(--rule)] bg-[var(--surface)]";
 

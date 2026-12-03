@@ -1,4 +1,8 @@
-import { mdxBreakoutClass, mdxMutedTextClass } from "../surface";
+import {
+  mdxBreakoutClass,
+  mdxMutedTextClass,
+  mdxProseColumnClass,
+} from "../surface";
 
 type ArchitectureNode = {
   id: string;
@@ -49,7 +53,7 @@ export function ArchitectureDiagram({
       className={`my-10 scroll-mt-40 font-sans ${wide ? mdxBreakoutClass : ""}`.trim()}
     >
       {title ? (
-        <p className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink-strong)]">
+        <p className={`text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink-strong)] ${mdxProseColumnClass}`}>
           {title}
         </p>
       ) : null}
@@ -104,7 +108,7 @@ export function ArchitectureDiagram({
         </ol>
       </div>
       {caption ? (
-        <figcaption className={`mt-4 ${mdxMutedTextClass}`}>{caption}</figcaption>
+        <figcaption className={`mt-4 ${mdxProseColumnClass} ${mdxMutedTextClass}`}>{caption}</figcaption>
       ) : null}
     </figure>
   );

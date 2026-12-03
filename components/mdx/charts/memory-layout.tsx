@@ -5,6 +5,7 @@ import {
   mdxBreakoutClass,
   mdxEmptyStateClass,
   mdxMutedTextClass,
+  mdxProseColumnClass,
 } from "../surface";
 
 export type MemoryBlock = {
@@ -353,7 +354,7 @@ export function MemoryLayout({
       className={`my-10 scroll-mt-40 font-sans ${wide ? mdxBreakoutClass : ""}`.trim()}
     >
       {title || description ? (
-        <div className="mb-4">
+        <div className={`mb-4 ${mdxProseColumnClass}`}>
           {title ? (
             <p className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink-strong)]">
               {title}
@@ -509,7 +510,7 @@ export function MemoryLayout({
       </div>
 
       {caption ? (
-        <figcaption className={`mt-3.5 ${mdxMutedTextClass}`}>
+        <figcaption className={`mt-3.5 ${mdxProseColumnClass} ${mdxMutedTextClass}`}>
           {caption}
         </figcaption>
       ) : null}

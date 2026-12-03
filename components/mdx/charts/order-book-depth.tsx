@@ -5,6 +5,7 @@ import {
   mdxBreakoutClass,
   mdxEmptyStateClass,
   mdxMutedTextClass,
+  mdxProseColumnClass,
 } from "../surface";
 
 export type OrderBookLevel = {
@@ -296,7 +297,7 @@ export function OrderBookDepth({
       className={`my-10 scroll-mt-40 font-sans ${wide ? mdxBreakoutClass : ""}`.trim()}
     >
       {title || description || symbol ? (
-        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3">
+        <div className={`mb-4 flex flex-wrap items-baseline justify-between gap-3 ${mdxProseColumnClass}`}>
           <div>
             <div className="flex flex-wrap items-baseline gap-2.5">
               {symbol ? (
@@ -485,7 +486,7 @@ export function OrderBookDepth({
       </div>
 
       {caption ? (
-        <figcaption className={`mt-3.5 ${mdxMutedTextClass}`}>
+        <figcaption className={`mt-3.5 ${mdxProseColumnClass} ${mdxMutedTextClass}`}>
           {caption}
         </figcaption>
       ) : null}

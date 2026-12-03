@@ -5,6 +5,7 @@ import {
   mdxBreakoutClass,
   mdxEmptyStateClass,
   mdxMutedTextClass,
+  mdxProseColumnClass,
 } from "../surface";
 
 type MermaidTheme = "default" | "neutral" | "forest" | "dark";
@@ -109,7 +110,7 @@ export function MermaidDiagram({
       className={`my-10 scroll-mt-40 font-sans ${wide ? mdxBreakoutClass : ""}`.trim()}
     >
       {title ? (
-        <div className="mb-4">
+        <div className={`mb-4 ${mdxProseColumnClass}`}>
           <p className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink-strong)]">
             {title}
           </p>
@@ -136,7 +137,7 @@ export function MermaidDiagram({
           <div className={mdxEmptyStateClass}>Rendering diagram...</div>
         )}
       </div>
-      {caption ? <figcaption className={`mt-4 ${mdxMutedTextClass}`}>{caption}</figcaption> : null}
+      {caption ? <figcaption className={`mt-4 ${mdxProseColumnClass} ${mdxMutedTextClass}`}>{caption}</figcaption> : null}
     </figure>
   );
 }

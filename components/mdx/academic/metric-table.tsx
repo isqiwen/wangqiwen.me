@@ -3,6 +3,7 @@ import {
   mdxDataTableFrameClass,
   mdxDataTableHeadClass,
   mdxMutedTextClass,
+  mdxProseColumnClass,
 } from "../surface";
 
 export type MetricTableMetric = {
@@ -64,7 +65,7 @@ export function MetricTable({
       className={`my-10 scroll-mt-40 font-sans ${wide ? mdxBreakoutClass : ""}`.trim()}
     >
       {title ? (
-        <div className="mb-4">
+        <div className={`mb-4 ${mdxProseColumnClass}`}>
           <p className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink-strong)]">
             {title}
           </p>
@@ -145,7 +146,7 @@ export function MetricTable({
       </div>
 
       {(caption || metrics.some(metric => metric.direction)) ? (
-        <figcaption className={`mt-4 ${mdxMutedTextClass}`}>
+        <figcaption className={`mt-4 ${mdxProseColumnClass} ${mdxMutedTextClass}`}>
           {caption ? `${caption} ` : ""}
           {metrics.some(metric => metric.direction)
             ? "Bold values are best within their metric column."
