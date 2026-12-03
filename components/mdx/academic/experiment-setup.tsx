@@ -27,7 +27,7 @@ export function ExperimentSetup({
   settings = [],
 }: ExperimentSetupProps) {
   return (
-    <section className="my-10 border-y border-[var(--rule)] py-5">
+    <section className="my-10 border-y border-[var(--rule)] py-5 font-sans">
       <p className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink-strong)]">
         {title}
       </p>

@@ -35,7 +35,7 @@ export function MermaidDiagram({
   title,
   caption,
   theme,
-  wide = false,
+  wide = true,
 }: MermaidDiagramProps) {
   const [svg, setSvg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -106,7 +106,7 @@ export function MermaidDiagram({
     <figure
       id={id}
       data-reference-kind={id ? "figure" : undefined}
-      className={`my-10 scroll-mt-40 ${wide ? mdxBreakoutClass : ""}`.trim()}
+      className={`my-10 scroll-mt-40 font-sans ${wide ? mdxBreakoutClass : ""}`.trim()}
     >
       {title ? (
         <div className="mb-4">

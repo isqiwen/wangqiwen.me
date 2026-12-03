@@ -37,7 +37,7 @@ export function MetricTable({
   rowLabel = "Model",
   metrics,
   rows,
-  wide = false,
+  wide = true,
 }: MetricTableProps) {
   const bestValues = metrics.reduce<Record<string, number | null>>((map, metric) => {
     const numericValues = rows
@@ -61,7 +61,7 @@ export function MetricTable({
     <figure
       id={id}
       data-reference-kind={id ? "table" : undefined}
-      className={`my-10 scroll-mt-40 ${wide ? mdxBreakoutClass : ""}`.trim()}
+      className={`my-10 scroll-mt-40 font-sans ${wide ? mdxBreakoutClass : ""}`.trim()}
     >
       {title ? (
         <div className="mb-4">

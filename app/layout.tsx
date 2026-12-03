@@ -59,7 +59,7 @@ export default function RootLayout({
         />
       </head>
 
-      <body className="flex min-h-screen flex-col text-[var(--ink)]">
+      <body className="flex min-h-screen flex-col overflow-x-clip text-[var(--ink)]">
         <ProgressBar />
         <Header />
         <main className="flex-1 px-4 pt-8 sm:px-6 md:px-12 md:pt-12 xl:px-14">{children}</main>

@@ -4,11 +4,11 @@
 export const mdxPanelClass =
   "my-8 border-y border-[var(--rule)] py-6";
 
-// Gently widens figures and charts on tablet viewports where side rails are
-// collapsed, then stays cleanly framed between the symmetric left TOC and
-// right metadata rails on >= 1200px viewports.
+// Anthropic-style wide breakout: widens charts, diagrams, and multi-column
+// tables symmetrically beyond the 40rem prose column into the quiet margins
+// below the static top TOC and metadata rails (up to 60rem on desktop).
 export const mdxBreakoutClass =
-  "md:relative md:left-1/2 md:w-[min(48rem,calc(100vw-3rem))] md:-translate-x-1/2 min-[1200px]:static min-[1200px]:left-auto min-[1200px]:w-full min-[1200px]:translate-x-0";
+  "md:relative md:left-1/2 md:w-[min(48rem,calc(100vw-3rem))] md:-translate-x-1/2 lg:w-[min(56rem,calc(100vw-6rem))] min-[1200px]:w-[min(60rem,calc(100vw-8rem))]";
 
 export const mdxInsetClass =
   "rounded-lg border border-[var(--rule)] bg-[var(--surface)]";

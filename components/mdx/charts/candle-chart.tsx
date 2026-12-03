@@ -409,7 +409,7 @@ export function CandleChart({
     <figure
       id={id}
       data-reference-kind={id ? "chart" : undefined}
-      className={`${mdxPanelClass} scroll-mt-40 ${wide ? mdxBreakoutClass : ""}`.trim()}
+      className={`${mdxPanelClass} scroll-mt-40 font-sans ${wide ? mdxBreakoutClass : ""}`.trim()}
     >
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5">
         <div className="flex flex-wrap items-baseline gap-2.5">

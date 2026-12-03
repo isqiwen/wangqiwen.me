@@ -293,7 +293,7 @@ export function OrderBookDepth({
     <figure
       id={id}
       data-reference-kind={id ? "chart" : undefined}
-      className={`my-10 scroll-mt-40 ${wide ? mdxBreakoutClass : ""}`.trim()}
+      className={`my-10 scroll-mt-40 font-sans ${wide ? mdxBreakoutClass : ""}`.trim()}
     >
       {title || description || symbol ? (
         <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3">
