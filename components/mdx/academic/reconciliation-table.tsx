@@ -246,33 +246,33 @@ export function ReconciliationTable({
       </div>
 
       <div className={`${mdxDataTableFrameClass} mt-0`}>
-        <table className="w-full min-w-[680px] border-collapse text-[13px]">
+        <table className="w-full min-w-[740px] border-collapse text-[13px]">
           <thead className={mdxDataTableHeadClass}>
             <tr className="font-mono text-[11.5px] text-[var(--ink-muted)]">
-              <th scope="col" className="px-3 py-2.5 text-left font-normal">
+              <th scope="col" className="px-3 py-2.5 text-left font-normal whitespace-nowrap">
                 Time · Instrument
               </th>
-              <th scope="col" className="px-3 py-2.5 text-left font-normal">
+              <th scope="col" className="px-3 py-2.5 text-left font-normal whitespace-nowrap">
                 Side
               </th>
-              <th scope="col" className="px-3 py-2.5 text-right font-normal">
+              <th scope="col" className="px-3 py-2.5 text-right font-normal whitespace-nowrap">
                 {referenceLabel} Px
               </th>
-              <th scope="col" className="px-3 py-2.5 text-right font-normal">
+              <th scope="col" className="px-3 py-2.5 text-right font-normal whitespace-nowrap">
                 {actualLabel} Px
               </th>
-              <th scope="col" className="px-3 py-2.5 text-right font-normal">
+              <th scope="col" className="px-3 py-2.5 text-right font-normal whitespace-nowrap">
                 Slippage
               </th>
-              <th scope="col" className="px-3 py-2.5 text-right font-normal">
+              <th scope="col" className="px-3 py-2.5 text-right font-normal whitespace-nowrap">
                 Qty ({actualLabel}/{referenceLabel})
               </th>
               {showPnlColumn ? (
-                <th scope="col" className="px-3 py-2.5 text-right font-normal">
+                <th scope="col" className="px-3 py-2.5 text-right font-normal whitespace-nowrap">
                   PnL Δ
                 </th>
               ) : null}
-              <th scope="col" className="px-3 py-2.5 text-right font-normal">
+              <th scope="col" className="px-3 py-2.5 text-right font-normal whitespace-nowrap">
                 Status
               </th>
             </tr>
@@ -307,19 +307,19 @@ export function ReconciliationTable({
                       </div>
                     ) : null}
                   </th>
-                  <td className="px-3 py-3 font-mono text-[11.5px] uppercase text-[var(--ink-strong)]">
+                  <td className="whitespace-nowrap px-3 py-3 font-mono text-[11.5px] uppercase text-[var(--ink-strong)]">
                     {row.side}
                   </td>
-                  <td className="px-3 py-3 text-right font-mono tabular-nums text-[var(--ink-muted)]">
+                  <td className="whitespace-nowrap px-3 py-3 text-right font-mono tabular-nums text-[var(--ink-muted)]">
                     {row.refPrice.toFixed(priceDecimals)}
                   </td>
-                  <td className="px-3 py-3 text-right font-mono tabular-nums text-[var(--ink-strong)]">
+                  <td className="whitespace-nowrap px-3 py-3 text-right font-mono tabular-nums text-[var(--ink-strong)]">
                     {row.actualPrice === null
                       ? "—"
                       : row.actualPrice.toFixed(priceDecimals)}
                   </td>
                   <td
-                    className={`px-3 py-3 text-right font-mono tabular-nums ${
+                    className={`whitespace-nowrap px-3 py-3 text-right font-mono tabular-nums ${
  slip === null
  ? "text-[var(--ink-muted)]"
  : slippageColorClass(slip, slippageThresholdBps)
@@ -327,12 +327,12 @@ export function ReconciliationTable({
                   >
                     {slip === null ? "—" : formatSignedBps(slip)}
                   </td>
-                  <td className="px-3 py-3 text-right font-mono tabular-nums text-[var(--ink-strong)]">
+                  <td className="whitespace-nowrap px-3 py-3 text-right font-mono tabular-nums text-[var(--ink-strong)]">
                     {row.actualQty}/{row.refQty}
                   </td>
                   {showPnlColumn ? (
                     <td
-                      className={`px-3 py-3 text-right font-mono tabular-nums ${
+                      className={`whitespace-nowrap px-3 py-3 text-right font-mono tabular-nums ${
  typeof row.pnlDelta !== "number"
  ? "text-[var(--ink-muted)]"
  : row.pnlDelta < 0
@@ -347,7 +347,7 @@ export function ReconciliationTable({
                         : "—"}
                     </td>
                   ) : null}
-                  <td className="px-3 py-3 text-right font-mono text-[11px] uppercase">
+                  <td className="whitespace-nowrap px-3 py-3 text-right font-mono text-[11px] uppercase">
                     <span className={statusBadgeClass(status)}>
                       {formatStatusLabel(status)}
                     </span>

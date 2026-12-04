@@ -265,9 +265,10 @@ export function TimelineTrace({
     ) ?? flatEvents[0];
 
   const tickCount = 5;
+  const unitLabel = unit === "us" ? "µs" : unit;
   const ticks = Array.from({ length: tickCount + 1 }, (_, index) => ({
     pct: (index / tickCount) * 100,
-    label: formatDuration((analysis.makespan * index) / tickCount, unit),
+    label: formatTickNumber((analysis.makespan * index) / tickCount),
   }));
 
   return (
@@ -316,15 +317,15 @@ export function TimelineTrace({
 
       {/* Swimlanes */}
       <div className="overflow-x-auto border-y border-[var(--rule)] bg-[var(--paper)]">
-        <div className="min-w-[560px]">
+        <div className="min-w-[680px]">
           {/* Time axis header */}
-          <div className="grid grid-cols-[8.5rem_minmax(0,1fr)] border-b border-[var(--rule)] bg-[var(--surface)] px-3 py-2 font-mono text-[11px] tabular-nums text-[var(--ink-muted)]">
-            <span>Engine · Util</span>
+          <div className="grid grid-cols-[9rem_minmax(0,1fr)] border-b border-[var(--rule)] bg-[var(--surface)] px-3 py-2 font-mono text-[11px] tabular-nums text-[var(--ink-muted)]">
+            <span className="whitespace-nowrap">Engine · {unitLabel}</span>
             <div className="relative h-4">
               {ticks.map((tick, index) => (
                 <span
                   key={tick.pct}
-                  className={`absolute top-0 ${
+                  className={`absolute top-0 whitespace-nowrap ${
  index === 0
  ? "left-0"
  : index === ticks.length - 1
@@ -351,19 +352,19 @@ export function TimelineTrace({
             return (
               <div
                 key={lane.lane}
-                className="grid grid-cols-[8.5rem_minmax(0,1fr)] items-center border-t border-[var(--rule)] px-3 py-2.5 first:border-t-0"
+                className="grid grid-cols-[9rem_minmax(0,1fr)] items-center border-t border-[var(--rule)] px-3 py-2.5 first:border-t-0"
               >
                 <div className="pr-3 font-mono text-[12px] tabular-nums">
                   <div className="font-medium text-[var(--ink-strong)]">
                     {lane.lane}
                   </div>
-                  <div className="text-[11px] text-[var(--ink-muted)]">
+                  <div className="whitespace-nowrap text-[11px] text-[var(--ink-muted)]">
                     {lane.utilizationPct.toFixed(1)}% ·{" "}
                     {formatDuration(lane.busy, unit)}
                   </div>
                 </div>
 
-                <div className="relative h-8 rounded border border-[var(--rule)] bg-[var(--surface)]">
+                <div className="relative h-9 rounded border border-[var(--rule)] bg-[var(--surface)]">
                   {ticks.slice(1, -1).map(tick => (
                     <span
                       key={tick.pct}
@@ -384,6 +385,7 @@ export function TimelineTrace({
                     const flatIndex = flatEvents.indexOf(event);
                     const key = `${event.lane}-${event.name}-${flatIndex}`;
                     const isSelected = activeEvent === event;
+                    const displayLabel = formatBarLabel(event.name, widthPct);
 
                     return (
                       <button
@@ -398,13 +400,13 @@ export function TimelineTrace({
                           width: `${widthPct}%`,
                           backgroundColor: event.color ?? laneColor,
                         }}
-                        className={`absolute top-1 bottom-1 flex items-center overflow-hidden rounded-[3px] px-1.5 text-left font-mono text-[10.5px] font-medium leading-none text-[var(--chart-bar-ink)] transition-opacity ${
+                        className={`absolute bottom-1.5 top-1.5 flex items-center justify-center overflow-hidden rounded-[3px] border border-[var(--paper)] px-0.5 text-center font-sans text-[10px] font-medium leading-none tracking-[-0.02em] text-[var(--chart-bar-ink)] transition-opacity ${
  isSelected
- ? "opacity-100 ring-1 ring-[var(--ink-strong)] ring-offset-1 ring-offset-[var(--paper)]"
- : "opacity-85 hover:opacity-100"
+ ? "z-10 opacity-100 ring-1 ring-[var(--ink-strong)] ring-offset-1 ring-offset-[var(--surface)]"
+ : "opacity-90 hover:opacity-100"
  }`}
                       >
-                        <span className="truncate">{event.name}</span>
+                        <span className="truncate">{displayLabel}</span>
                       </button>
                     );
                   })}
@@ -452,8 +454,36 @@ export function TimelineTrace({
   );
 }
 
+function formatBarLabel(name: string, widthPct: number): string {
+  const cleaned =
+    widthPct < 14 ? name.replace(/\s*\([^)]*\)\s*$/, "") : name;
+  if (widthPct < 4.5) {
+    const parts = cleaned.trim().split(/\s+/);
+    if (parts.length >= 2 && cleaned.length > 5) {
+      return `${parts[0].slice(0, 2)} ${parts.slice(1).join(" ")}`;
+    }
+  }
+  return cleaned;
+}
+
+function formatTickNumber(value: number): string {
+  if (value === 0) {
+    return "0";
+  }
+  if (value >= 100) {
+    return value.toFixed(0);
+  }
+  if (value >= 10) {
+    return value.toFixed(1).replace(/\.0$/, "");
+  }
+  return value.toFixed(2).replace(/\.00$/, "");
+}
+
 function formatDuration(value: number, unit: string): string {
   const unitLabel = unit === "us" ? "µs" : unit;
+  if (value === 0) {
+    return `0 ${unitLabel}`;
+  }
   if (value >= 100) {
     return `${value.toFixed(0)} ${unitLabel}`;
   }

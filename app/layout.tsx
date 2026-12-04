@@ -1,5 +1,4 @@
 import "@/styles/globals.css";
-import { preload } from "react-dom";
 import { themeEffect } from "./themes/theme-effect";
 import { Header } from "./header";
 import { Footer } from "./footer";
@@ -41,17 +40,16 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  // The interface font is needed for the first paint of every page. Without a
-  // hint the browser finds it only after it has parsed the stylesheet.
-  preload("/fonts/inter-latin-opsz-normal.woff2", {
-    as: "font",
-    type: "font/woff2",
-    crossOrigin: "anonymous",
-  });
-
   return (
     <html lang={siteConfig.site.language} suppressHydrationWarning={true}>
       <head>
+        <link
+          rel="preload"
+          href="/fonts/inter-latin-opsz-normal.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
         <script
           dangerouslySetInnerHTML={{
             __html: `(${themeEffect.toString()})();`,

@@ -8,6 +8,7 @@ type ArchitectureNode = {
   id: string;
   label: string;
   group?: string;
+  detail?: string;
   tone?: "default" | "accent" | "muted" | "success";
 };
 
@@ -66,9 +67,25 @@ export function ArchitectureDiagram({
           }
         >
           {orderedNodes.map((node, index) => {
-            const outgoing = edges.find(edge => edge.from === node.id);
-            const incoming = edges.find(edge => edge.to === node.id);
+            const nodeIndexById = new Map(orderedNodes.map((n, idx) => [n.id, idx]));
+            const outgoing = edges.find(
+              edge =>
+                edge.from === node.id &&
+                (nodeIndexById.get(edge.to) ?? -1) > index
+            );
+            const incoming = edges.find(
+              edge =>
+                edge.to === node.id &&
+                (nodeIndexById.get(edge.from) ?? Infinity) < index
+            );
             const isLast = index === orderedNodes.length - 1;
+            const description = node.detail
+              ? node.detail
+              : incoming?.label
+                ? `Receives ${incoming.label}.`
+                : outgoing?.label
+                  ? `Produces ${outgoing.label}.`
+                  : null;
 
             return (
               <li
@@ -93,13 +110,9 @@ export function ArchitectureDiagram({
                 <p className="mt-2 text-[15px] font-semibold leading-6 tracking-[-0.01em] text-[var(--ink-strong)] [overflow-wrap:anywhere]">
                   {node.label}
                 </p>
-                {incoming?.label ? (
+                {description ? (
                   <p className={`mt-2 text-[13.5px] leading-[1.55] ${mdxMutedTextClass}`}>
-                    Receives {incoming.label}.
-                  </p>
-                ) : outgoing?.label ? (
-                  <p className={`mt-2 text-[13.5px] leading-[1.55] ${mdxMutedTextClass}`}>
-                    Produces {outgoing.label}.
+                    {description}
                   </p>
                 ) : null}
               </li>

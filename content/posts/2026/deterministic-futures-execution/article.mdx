@@ -35,32 +35,35 @@ A cleaner boundary is **single-writer process ownership**: every piece of durabl
       id: "market",
       label: "Market",
       group: "Quote Feed · C++20",
+      detail: "Independent quote-only sessions; links zero order-entry SDK code.",
       tone: "muted",
     },
     {
       id: "warehouse",
       label: "Warehouse",
       group: "Immutable PIT Store · C++20",
+      detail: "Normalizes exchange ticks into immutable, checksummed datasets; zero credentials.",
       tone: "default",
     },
     {
       id: "lab",
       label: "Lab",
       group: "Research & Replay · Python",
+      detail: "Replays pinned PIT datasets and packages frozen strategy bundles with shared risk rules.",
       tone: "default",
     },
     {
       id: "trading",
       label: "Trading",
       group: "Ledger & Execution · C++20",
+      detail: "One isolated process per broker account with direct execution and fsynced WAL ledger.",
       tone: "accent",
     },
   ]}
   edges={[
-    { from: "market", to: "warehouse", label: "independent quote sessions and zero order code" },
+    { from: "market", to: "warehouse", label: "recorded quote feeds" },
     { from: "warehouse", to: "lab", label: "pinned, checksummed point-in-time datasets" },
     { from: "lab", to: "trading", label: "frozen strategy packages and shared risk code" },
-    { from: "trading", to: "market", label: "direct per-account broker execution and WAL state" },
   ]}
   caption="Each remote service runs under systemd with strict credential and network boundaries. Market, Warehouse, and Trading never call one another directly; the desktop terminal acts strictly as an operator shell."
 />

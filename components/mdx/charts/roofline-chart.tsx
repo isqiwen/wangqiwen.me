@@ -27,6 +27,7 @@ export type RooflineKernelPoint = {
   group?: string;
   color?: string;
   note?: string;
+  labelPosition?: "right" | "left" | "top" | "bottom";
 };
 
 export type RooflineChartProps = {
@@ -430,41 +431,70 @@ export function RooflineChart({
             const cx = toX(kernel.intensity);
             const cy = toY(kernel.gflops);
             const isSelected = activeKernel?.label === kernel.label;
-            const labelAnchor =
-              cx > width - padding.right - 130 ? "end" : "start";
-            const labelDx = labelAnchor === "end" ? -10 : 10;
 
             return (
-              <g
-                key={`${kernel.label}-${index}`}
+              <circle
+                key={`dot-${kernel.label}-${index}`}
+                cx={cx}
+                cy={cy}
+                r={isSelected ? 6.5 : 5}
+                fill={kernel.color}
+                stroke="var(--paper)"
+                strokeWidth="2"
                 className="cursor-pointer"
                 onMouseEnter={() => setSelectedIndex(index)}
                 onClick={() => setSelectedIndex(index)}
+              />
+            );
+          })}
+
+          {/* Kernel labels rendered above dots and roof lines */}
+          {validKernels.map((kernel, index) => {
+            const cx = toX(kernel.intensity);
+            const cy = toY(kernel.gflops);
+            const isSelected = activeKernel?.label === kernel.label;
+            const position =
+              kernel.labelPosition ??
+              (cx > width - padding.right - 130 ? "left" : "right");
+            const labelAnchor =
+              position === "left"
+                ? "end"
+                : position === "right"
+                  ? "start"
+                  : "middle";
+            const labelX =
+              position === "left"
+                ? cx - 10
+                : position === "right"
+                  ? cx + 10
+                  : cx;
+            const labelY =
+              position === "top"
+                ? cy - 11
+                : position === "bottom"
+                  ? cy + 16
+                  : cy + 3.5;
+
+            return (
+              <text
+                key={`label-${kernel.label}-${index}`}
+                x={labelX}
+                y={labelY}
+                textAnchor={labelAnchor}
+                fontSize="11"
+                fontFamily="IBM Plex Mono, monospace"
+                fontWeight={isSelected ? "500" : "400"}
+                fill={isSelected ? "var(--ink-strong)" : "var(--ink-muted)"}
+                stroke="var(--paper)"
+                strokeWidth="4.5"
+                strokeLinejoin="round"
+                paintOrder="stroke"
+                className="cursor-pointer select-none"
+                onMouseEnter={() => setSelectedIndex(index)}
+                onClick={() => setSelectedIndex(index)}
               >
-                <circle
-                  cx={cx}
-                  cy={cy}
-                  r={isSelected ? 6.5 : 5}
-                  fill={kernel.color}
-                  stroke="var(--paper)"
-                  strokeWidth="2"
-                />
-                <text
-                  x={cx + labelDx}
-                  y={cy + 3.5}
-                  textAnchor={labelAnchor}
-                  fontSize="11"
-                  fontFamily="IBM Plex Mono, monospace"
-                  fontWeight={isSelected ? "500" : "400"}
-                  fill={isSelected ? "var(--ink-strong)" : "var(--ink-muted)"}
-                  stroke="var(--paper)"
-                  strokeWidth="4"
-                  strokeLinejoin="round"
-                  paintOrder="stroke"
-                >
-                  {kernel.label}
-                </text>
-              </g>
+                {kernel.label}
+              </text>
             );
           })}
 

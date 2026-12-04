@@ -76,14 +76,14 @@ export function MetricTable({
         <table className="w-full border-collapse text-sm">
           <thead className={mdxDataTableHeadClass}>
             <tr>
-              <th scope="col" className="py-3 pr-4 text-left font-medium text-[var(--ink-strong)]">
+              <th scope="col" className="whitespace-nowrap py-3 pr-4 text-left font-medium text-[var(--ink-strong)]">
                 {rowLabel}
               </th>
               {metrics.map(metric => (
                 <th
                   key={metric.key}
                   scope="col"
-                  className="px-3 py-3 text-left font-medium text-[var(--ink-strong)] last:pr-0"
+                  className="whitespace-nowrap px-3 py-3 text-left font-medium text-[var(--ink-strong)] last:pr-0"
                 >
                   {formatMetricHeading(metric.label, metric.direction)}
                 </th>
@@ -99,12 +99,12 @@ export function MetricTable({
  }`}
               >
                 <th scope="row" className="py-3 pr-4 text-left font-normal text-[var(--ink)]">
-                  <div className="flex flex-wrap items-baseline gap-2">
-                    <div className="font-medium text-[var(--ink-strong)]">
+                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                    <div className="whitespace-nowrap font-medium text-[var(--ink-strong)]">
                       {row.label}
                     </div>
                     {row.tag ? (
-                      <span className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--ink-subtle)]">
+                      <span className="whitespace-nowrap font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--ink-subtle)]">
                         {row.tag}
                       </span>
                     ) : null}
@@ -125,7 +125,7 @@ export function MetricTable({
                   return (
                     <td
                       key={metric.key}
-                      className="px-3 py-3 text-[var(--ink)] last:pr-0"
+                      className="whitespace-nowrap px-3 py-3 text-[var(--ink)] last:pr-0"
                     >
                       <span
                         className={`font-mono text-[13px] tabular-nums ${
@@ -165,7 +165,7 @@ function formatMetricHeading(
     return label;
   }
 
-  return `${label} ${direction === "lower" ? "↓" : "↑"}`;
+  return `${label}\u00A0${direction === "lower" ? "↓" : "↑"}`;
 }
 
 function formatMetricValue(

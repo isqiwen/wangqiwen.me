@@ -100,6 +100,7 @@ Plotting both hardware roofs and our GEMM operating points on the same log-log p
       gflops: 253.3,
       ceiling: "SimNPU-v1 (16.4T / 512 GB/s)",
       color: "var(--chart-1)",
+      labelPosition: "left",
       note: "8.28 μs (8,280 cycles); pinned to the 512 GB/s HBM slope.",
     },
     {
@@ -108,6 +109,7 @@ Plotting both hardware roofs and our GEMM operating points on the same log-log p
       gflops: 1885.9,
       ceiling: "SimNPU-v1 (16.4T / 512 GB/s)",
       color: "var(--chart-1)",
+      labelPosition: "left",
       note: "8.90 μs (8,896 cycles); 7.4x throughput at only +7.4% simulated latency.",
     },
     {
@@ -116,6 +118,7 @@ Plotting both hardware roofs and our GEMM operating points on the same log-log p
       gflops: 7943.8,
       ceiling: "SimNPU-v1 (16.4T / 512 GB/s)",
       color: "var(--chart-4)",
+      labelPosition: "right",
       note: "33.79 μs without double buffering (0% DMA/Cube overlap); loses 48.5% to serialization bubbles.",
     },
     {
@@ -124,6 +127,7 @@ Plotting both hardware roofs and our GEMM operating points on the same log-log p
       gflops: 13797.1,
       ceiling: "SimNPU-v1 (16.4T / 512 GB/s)",
       color: "var(--chart-3)",
+      labelPosition: "left",
       note: "19.46 μs with Ping/Pong double buffering (87.5% overlap); 1.74x speedup reaching 89.5% of roof.",
     },
   ]}
@@ -406,7 +410,7 @@ Anyone who has debugged a custom accelerator or early silicon bring-up knows tha
 
 Designing an AI runtime across heterogeneous backends is ultimately an exercise in making hardware constraints explicit rather than pretending all accelerators behave like cache-coherent CPUs:
 
-- **Let Roofline dictate optimization order.** Decode (`M = 1–8`) is overwhelmingly memory-bandwidth and launch-overhead bound; Prefill (`M ≥ 128`) lives near or above the compute ridge.
+- **Let Roofline dictate optimization order.** Decode (`M = 1–8`) is overwhelmingly memory-bandwidth and launch-overhead bound; Prefill (`M ≥ 128`) lives near or above the compute ridge.
 - **Model SRAM capacity and tiled intensity explicitly.** Global matrix size does not guarantee compute-bound execution if small SRAM tiles pin effective HBM intensity to `T_m T_n / (2 (T_m + T_n))`.
 - **Measure overlap, not just busy time.** Moving from `0%` to `87.5%` DMA/Cube overlap via Ping/Pong double buffering delivers a `1.74×` speedup without changing a single floating-point operation.
 - **Pair every backend with golden math, command dumps, and timeline traces.** Co-verification turns mysterious bring-up failures into deterministic, inspectable bugs.

@@ -18,13 +18,13 @@ type ShowcaseItem = {
 
 export function buildAboutMetadata(): Metadata {
   const about = getAboutContent();
-  const title = `${about.title} | ${siteConfig.site.title}`;
+  const fullTitle = `${about.title} · ${siteConfig.site.name}`;
 
   return {
-    title,
+    title: about.title,
     description: about.description,
     openGraph: {
-      title,
+      title: fullTitle,
       description: about.description,
       images: [{ url: "/about/opengraph-image" }],
     },
