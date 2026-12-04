@@ -236,6 +236,10 @@ export function CandleChart({
             fontFamily:
               '"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
             fontSize: 11,
+            attributionLogo: false,
+          },
+          localization: {
+            locale: "en-US",
           },
           grid: {
             vertLines: { color: palette.grid },
@@ -287,6 +291,8 @@ export function CandleChart({
           const volumeSeries = chart.addSeries(HistogramSeries, {
             priceFormat: { type: "volume" },
             priceScaleId: "",
+            lastValueVisible: false,
+            priceLineVisible: false,
           });
           volumeSeries.priceScale().applyOptions({
             scaleMargins: { top: 0.82, bottom: 0 },

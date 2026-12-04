@@ -145,7 +145,7 @@ export function FileTree({
   const tree = buildTree(paths);
 
   return (
-    <div className="my-5 w-fit max-w-full overflow-x-auto rounded-xl border border-[var(--rule)] bg-[var(--surface)] px-4 py-3">
+    <div className="my-5 w-full overflow-x-auto rounded-xl border border-[var(--rule)] bg-[var(--surface)] px-4 py-3">
       <div className="min-w-[22rem] font-mono text-sm leading-7 text-[var(--ink)]">
         <p className="mb-0.5 font-semibold text-[var(--ink-strong)]">
           {rootLabel}/

@@ -1,7 +1,9 @@
 import {
+  mdxBreakoutClass,
   mdxDataTableFrameClass,
   mdxDataTableHeadClass,
   mdxMutedTextClass,
+  mdxProseColumnClass,
 } from "../surface";
 
 type AblationMetric = {
@@ -22,6 +24,7 @@ type AblationTableProps = {
   variantLabel?: string;
   metrics: AblationMetric[];
   rows: AblationRow[];
+  wide?: boolean;
 };
 
 export function AblationTable({
@@ -30,6 +33,7 @@ export function AblationTable({
   variantLabel = "Variant",
   metrics,
   rows,
+  wide = true,
 }: AblationTableProps) {
   const bestValues = metrics.reduce<Record<string, number | null>>((accumulator, metric) => {
     const numericValues = rows
@@ -50,25 +54,27 @@ export function AblationTable({
   }, {});
 
   return (
-    <figure className="my-10">
+    <figure className={`my-10 font-sans ${wide ? mdxBreakoutClass : ""}`.trim()}>
       {title ? (
-        <div className="mb-5">
-          <p className="font-semibold text-[var(--ink-strong)]">{title}</p>
+        <div className={`mb-4 ${mdxProseColumnClass}`}>
+          <p className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink-strong)]">
+            {title}
+          </p>
         </div>
       ) : null}
 
       <div className={mdxDataTableFrameClass}>
-        <table className="w-full min-w-[680px] border-collapse text-sm">
+        <table className="w-full border-collapse text-sm">
           <thead className={mdxDataTableHeadClass}>
             <tr>
-              <th scope="col" className="px-4 py-3 text-left font-semibold text-[var(--ink-strong)]">
+              <th scope="col" className="whitespace-nowrap py-3 pr-4 text-left font-medium text-[var(--ink-strong)]">
                 {variantLabel}
               </th>
               {metrics.map(metric => (
                 <th
                   key={metric.key}
                   scope="col"
-                  className="px-4 py-3 text-left font-semibold text-[var(--ink-strong)]"
+                  className="whitespace-nowrap px-3 py-3 text-left font-medium text-[var(--ink-strong)] last:pr-0"
                 >
                   {formatMetricHeading(metric.label, metric.direction)}
                 </th>
@@ -78,10 +84,10 @@ export function AblationTable({
           <tbody>
             {rows.map(row => (
               <tr key={row.label} className="border-t border-[var(--rule)]">
-                <th scope="row" className="px-4 py-3 text-left text-[var(--ink)]">
-                  <div className="font-semibold text-[var(--ink-strong)]">{row.label}</div>
+                <th scope="row" className="py-3 pr-4 text-left font-normal text-[var(--ink)]">
+                  <div className="font-medium text-[var(--ink-strong)]">{row.label}</div>
                   {row.note ? (
-                    <div className="mt-1 text-xs leading-6 text-[var(--ink-muted)]">
+                    <div className="mt-1 text-xs leading-5 text-[var(--ink-muted)]">
                       {row.note}
                     </div>
                   ) : null}
@@ -94,8 +100,8 @@ export function AblationTable({
                     value === bestValues[metric.key];
 
                   return (
-                    <td key={metric.key} className="px-4 py-3 text-[var(--ink)]">
-                      <span className={isBest ? "font-semibold tabular-nums text-[var(--ink-strong)]" : "tabular-nums"}>
+                    <td key={metric.key} className="whitespace-nowrap px-3 py-3 text-[var(--ink)] last:pr-0">
+                      <span className={`font-mono text-[13px] tabular-nums ${isBest ? "font-semibold text-[var(--ink-strong)]" : ""}`}>
                         {String(value ?? "-")}
                       </span>
                     </td>
@@ -107,7 +113,7 @@ export function AblationTable({
         </table>
       </div>
 
-      <figcaption className={`mt-4 ${mdxMutedTextClass}`}>
+      <figcaption className={`mt-4 ${mdxProseColumnClass} ${mdxMutedTextClass}`}>
         {caption ? `${caption} ` : ""}
         Bold values are best within their metric column.
       </figcaption>
@@ -123,5 +129,5 @@ function formatMetricHeading(
     return label;
   }
 
-  return `${label} ${direction === "lower" ? "↓" : "↑"}`;
+  return `${label}\u00A0${direction === "lower" ? "↓" : "↑"}`;
 }

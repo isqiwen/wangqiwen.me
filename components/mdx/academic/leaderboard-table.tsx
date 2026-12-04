@@ -1,7 +1,9 @@
 import {
+  mdxBreakoutClass,
   mdxDataTableFrameClass,
   mdxDataTableHeadClass,
   mdxMutedTextClass,
+  mdxProseColumnClass,
 } from "../surface";
 
 type LeaderboardEntry = {
@@ -21,6 +23,7 @@ type LeaderboardTableProps = {
   scoreFormat?: "number" | "percent" | "integer" | "bps" | "currency";
   higherIsBetter?: boolean;
   entries: LeaderboardEntry[];
+  wide?: boolean;
 };
 
 export function LeaderboardTable({
@@ -31,33 +34,36 @@ export function LeaderboardTable({
   scoreFormat = "number",
   higherIsBetter = true,
   entries,
+  wide = true,
 }: LeaderboardTableProps) {
   const rankedEntries = [...entries].sort((left, right) =>
     compareScores(left.score, right.score, higherIsBetter),
   );
 
   return (
-    <figure className="my-10">
+    <figure className={`my-10 font-sans ${wide ? mdxBreakoutClass : ""}`.trim()}>
       {title ? (
-        <div className="mb-5">
-          <p className="font-semibold text-[var(--ink-strong)]">{title}</p>
+        <div className={`mb-4 ${mdxProseColumnClass}`}>
+          <p className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink-strong)]">
+            {title}
+          </p>
         </div>
       ) : null}
 
       <div className={mdxDataTableFrameClass}>
-        <table className="w-full min-w-[720px] border-collapse text-sm">
+        <table className="w-full border-collapse text-sm">
           <thead className={mdxDataTableHeadClass}>
             <tr>
-              <th scope="col" className="px-4 py-3 text-left font-semibold text-[var(--ink-strong)]">
+              <th scope="col" className="whitespace-nowrap py-3 pr-4 text-left font-medium text-[var(--ink-strong)]">
                 Rank
               </th>
-              <th scope="col" className="px-4 py-3 text-left font-semibold text-[var(--ink-strong)]">
+              <th scope="col" className="px-3 py-3 text-left font-medium text-[var(--ink-strong)]">
                 Entry
               </th>
-              <th scope="col" className="px-4 py-3 text-left font-semibold text-[var(--ink-strong)]">
+              <th scope="col" className="whitespace-nowrap px-3 py-3 text-right font-medium text-[var(--ink-strong)]">
                 {scoreLabel}
               </th>
-              <th scope="col" className="px-4 py-3 text-left font-semibold text-[var(--ink-strong)]">
+              <th scope="col" className="whitespace-nowrap py-3 pl-3 text-right font-medium text-[var(--ink-strong)]">
                 {deltaLabel}
               </th>
             </tr>
@@ -71,37 +77,37 @@ export function LeaderboardTable({
                   key={`${entry.label}-${rank}`}
                   className="border-t border-[var(--rule)]"
                 >
-                  <td className="px-4 py-3 font-mono text-sm tabular-nums text-[var(--ink-muted)]">
+                  <td className="whitespace-nowrap py-3 pr-4 font-mono text-sm tabular-nums text-[var(--ink-muted)]">
                     {rank}
                   </td>
-                  <th scope="row" className="px-4 py-3 text-left text-[var(--ink)]">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <div className="font-semibold text-[var(--ink-strong)]">
+                  <th scope="row" className="px-3 py-3 text-left font-normal text-[var(--ink)]">
+                    <div className="flex flex-wrap items-baseline gap-2">
+                      <div className="font-medium text-[var(--ink-strong)]">
                         {entry.label}
                       </div>
                       {entry.tag ? (
-                        <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--ink-muted)]">
-                          ({entry.tag})
+                        <span className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--ink-subtle)]">
+                          {entry.tag}
                         </span>
                       ) : null}
                     </div>
                     {entry.secondary ? (
-                      <div className="mt-1 text-xs leading-6 text-[var(--ink-muted)]">
+                      <div className="mt-1 text-xs leading-5 text-[var(--ink-muted)]">
                         {entry.secondary}
                       </div>
                     ) : null}
                     {entry.note ? (
-                      <div className="mt-1 text-xs leading-6 text-[var(--ink-muted)]">
+                      <div className="mt-1 text-xs leading-5 text-[var(--ink-muted)]">
                         {entry.note}
                       </div>
                     ) : null}
                   </th>
-                  <td className={`px-4 py-3 tabular-nums ${rank === 1 ? "font-semibold text-[var(--ink-strong)]" : "text-[var(--ink)]"}`}>
+                  <td className={`whitespace-nowrap px-3 py-3 text-right font-mono text-[13px] tabular-nums ${rank === 1 ? "font-semibold text-[var(--ink-strong)]" : "text-[var(--ink)]"}`}>
                     <span>
                       {formatLeaderboardValue(entry.score, scoreFormat)}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-[var(--ink)]">
+                  <td className="whitespace-nowrap py-3 pl-3 text-right font-mono text-[13px] tabular-nums text-[var(--ink)]">
                     <span className={buildDeltaClassName(entry.delta)}>
                       {formatDelta(entry.delta, scoreFormat)}
                     </span>
@@ -112,7 +118,7 @@ export function LeaderboardTable({
           </tbody>
         </table>
       </div>
-      {caption ? <figcaption className={`mt-4 ${mdxMutedTextClass}`}>{caption}</figcaption> : null}
+      {caption ? <figcaption className={`mt-4 ${mdxProseColumnClass} ${mdxMutedTextClass}`}>{caption}</figcaption> : null}
     </figure>
   );
 }

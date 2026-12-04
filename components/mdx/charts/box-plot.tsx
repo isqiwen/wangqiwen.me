@@ -52,7 +52,8 @@ export function BoxPlot({
   const rawMin = min ?? Math.min(...allValues);
   const rawMax = max ?? Math.max(...allValues);
   const paddingValue = rawMin === rawMax ? 1 : (rawMax - rawMin) * 0.06;
-  const domainMin = min ?? rawMin - paddingValue;
+  const domainMin =
+    min ?? (rawMin >= 0 ? Math.max(0, rawMin - paddingValue) : rawMin - paddingValue);
   const domainMax = max ?? rawMax + paddingValue;
   const width = 960;
   const padding = { top: 28, right: 28, bottom: 58, left: yLabel ? 76 : 58 };
@@ -63,10 +64,10 @@ export function BoxPlot({
   const boxWidth = Math.min(74, columnWidth * 0.48);
 
   return (
-    <figure id={id} data-reference-kind={id ? "chart" : undefined} className="my-10 scroll-mt-40">
+    <figure id={id} data-reference-kind={id ? "chart" : undefined} className="my-10 scroll-mt-40 font-sans">
       {title || description ? (
         <div className="mb-5">
-          {title ? <p className="font-semibold text-[var(--ink-strong)]">{title}</p> : null}
+          {title ? <p className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink-strong)]">{title}</p> : null}
           {description ? <p className={`mt-2 ${mdxMutedTextClass}`}>{description}</p> : null}
         </div>
       ) : null}
@@ -77,7 +78,7 @@ export function BoxPlot({
             return (
               <g key={tick}>
                 <line x1={padding.left} x2={width - padding.right} y1={y} y2={y} stroke="var(--rule)" strokeDasharray="4 6" />
-                <text x={padding.left - 12} y={y + 4} textAnchor="end" fontSize="11" fill="var(--ink-muted)">{formatTick(tick, yFormat)}</text>
+                <text x={padding.left - 12} y={y + 4} textAnchor="end" fontSize="11" fontFamily="IBM Plex Mono, monospace" fill="var(--ink-muted)">{formatTick(tick, yFormat)}</text>
               </g>
             );
           })}
@@ -96,11 +97,11 @@ export function BoxPlot({
                 <line x1={center - boxWidth * 0.24} x2={center + boxWidth * 0.24} y1={lower} y2={lower} stroke={color} strokeWidth="2" />
                 <rect x={center - boxWidth / 2} y={Math.min(q1, q3)} width={boxWidth} height={Math.max(1, Math.abs(q1 - q3))} fill={color} fillOpacity="0.2" stroke={color} strokeWidth="2" />
                 <line x1={center - boxWidth / 2} x2={center + boxWidth / 2} y1={median} y2={median} stroke={color} strokeWidth="3" />
-                <text x={center} y={height - 18} textAnchor="middle" fontSize="11" fill="var(--ink-muted)">{item.label}</text>
+                <text x={center} y={height - 18} textAnchor="middle" fontSize="11" fontFamily="IBM Plex Mono, monospace" fill="var(--ink-muted)">{item.label}</text>
               </g>
             );
           })}
-          {yLabel ? <text x="16" y={padding.top + innerHeight / 2} textAnchor="middle" fontSize="11" fill="var(--ink-muted)" transform={`rotate(-90 16 ${padding.top + innerHeight / 2})`}>{yLabel}</text> : null}
+          {yLabel ? <text x="16" y={padding.top + innerHeight / 2} textAnchor="middle" fontSize="11.5" fontFamily="Inter, sans-serif" fill="var(--ink-muted)" transform={`rotate(-90 16 ${padding.top + innerHeight / 2})`}>{yLabel}</text> : null}
         </svg>
       </div>
       {caption ? <figcaption className={`mt-4 ${mdxMutedTextClass}`}>{caption}</figcaption> : null}

@@ -215,7 +215,7 @@
     text-wrap: balance;
   }
 
-  .post-prose :not(pre) > code {
+  .post-prose :not(pre) > code:not([data-diff-code]) {
     font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
       Consolas, monospace;
     font-size: 0.78em;

@@ -235,7 +235,7 @@ function CodeTokens({ code, language }: { code: string; language: Language }) {
   return (
     <Highlight theme={editorialPrismTheme} code={code || " "} language={language}>
       {({ tokens, getTokenProps }) => (
-        <code>
+        <code data-diff-code="true">
           {(tokens[0] ?? []).map((token, index) => (
             <span key={index} {...getTokenProps({ token })} />
           ))}

@@ -35,10 +35,10 @@ export function Heatmap({
   const max = Math.max(...flat);
 
   return (
-    <figure className="my-10">
+    <figure className="my-10 font-sans">
       {title ? (
         <div className="mb-5">
-          <p className="font-semibold text-[var(--ink-strong)]">{title}</p>
+          <p className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink-strong)]">{title}</p>
         </div>
       ) : null}
 
@@ -54,7 +54,7 @@ export function Heatmap({
               {columns.map(column => (
                 <th
                   key={column}
-                  className="px-3 py-2 text-left text-xs uppercase tracking-[0.22em] text-[var(--ink-muted)]"
+                  className="px-3 py-2 text-center font-mono text-xs uppercase tracking-[0.14em] text-[var(--ink-muted)]"
                 >
                   {column}
                 </th>

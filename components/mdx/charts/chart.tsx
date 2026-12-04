@@ -139,11 +139,11 @@ export function Chart({
     <figure
       id={id}
       data-reference-kind={id ? "chart" : undefined}
-      className="my-10 scroll-mt-40"
+      className="my-10 scroll-mt-40 font-sans"
     >
       {title || description ? (
         <div className="mb-5">
-          {title ? <p className="font-semibold text-[var(--ink-strong)]">{title}</p> : null}
+          {title ? <p className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink-strong)]">{title}</p> : null}
           {description ? <p className={`mt-2 ${mdxMutedTextClass}`}>{description}</p> : null}
         </div>
       ) : null}
@@ -196,6 +196,7 @@ export function Chart({
                   y={y + 4}
                   textAnchor="end"
                   fontSize="11"
+                  fontFamily="IBM Plex Mono, monospace"
                   fill="var(--ink-muted)"
                 >
                   {formatTick(tick, yFormat)}
@@ -227,6 +228,7 @@ export function Chart({
                 y={height - 18}
                 textAnchor="middle"
                 fontSize="11"
+                fontFamily="IBM Plex Mono, monospace"
                 fill="var(--ink-muted)"
               >
                 {label}

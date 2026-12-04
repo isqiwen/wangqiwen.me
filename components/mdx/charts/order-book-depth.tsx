@@ -288,7 +288,7 @@ export function OrderBookDepth({
     analysis.totalAskSize,
     1
   );
-  const presetQtys = buildSweepPresets(maxSideDepth);
+  const presetQtys = buildSweepPresets(maxSideDepth, defaultSweepQty);
 
   return (
     <figure
@@ -494,12 +494,22 @@ export function OrderBookDepth({
   );
 }
 
-function buildSweepPresets(maxDepth: number): number[] {
+function buildSweepPresets(maxDepth: number, defaultQty = 0): number[] {
   const candidates = [
     Math.max(1, Math.round(maxDepth * 0.15)),
     Math.max(2, Math.round(maxDepth * 0.45)),
     Math.max(3, Math.round(maxDepth * 0.85)),
   ];
+  if (defaultQty > 0) {
+    const closeIdx = candidates.findIndex(
+      value => Math.abs(value - defaultQty) / Math.max(defaultQty, 1) <= 0.25
+    );
+    if (closeIdx >= 0) {
+      candidates[closeIdx] = defaultQty;
+    } else {
+      candidates.push(defaultQty);
+    }
+  }
   return Array.from(new Set(candidates)).sort((a, b) => a - b);
 }
 
@@ -679,9 +689,9 @@ function DepthStepSvg({
         })}
 
         <text
-          x={pad.left - 8}
+          x={pad.left}
           y={pad.top - 6}
-          textAnchor="end"
+          textAnchor="start"
           fontSize="9.5"
           fill="var(--ink-subtle)"
           className="font-mono"

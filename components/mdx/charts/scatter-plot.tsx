@@ -70,17 +70,17 @@ export function ScatterPlot({
   const xDomain = buildDomain(points.map(point => point.x), minX, maxX);
   const yDomain = buildDomain(points.map(point => point.y), minY, maxY);
   const width = 960;
-  const padding = { top: 28, right: 28, bottom: xLabel ? 72 : 52, left: yLabel ? 76 : 58 };
+  const padding = { top: 28, right: 28, bottom: xLabel ? 78 : 52, left: yLabel ? 76 : 58 };
   const innerWidth = width - padding.left - padding.right;
   const innerHeight = height - padding.top - padding.bottom;
   const xTicks = buildTicks(xDomain.min, xDomain.max, 5);
   const yTicks = buildTicks(yDomain.min, yDomain.max, 5);
 
   return (
-    <figure id={id} data-reference-kind={id ? "chart" : undefined} className="my-10 scroll-mt-40">
+    <figure id={id} data-reference-kind={id ? "chart" : undefined} className="my-10 scroll-mt-40 font-sans">
       {title || description ? (
         <div className="mb-5">
-          {title ? <p className="font-semibold text-[var(--ink-strong)]">{title}</p> : null}
+          {title ? <p className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink-strong)]">{title}</p> : null}
           {description ? <p className={`mt-2 ${mdxMutedTextClass}`}>{description}</p> : null}
         </div>
       ) : null}
@@ -101,7 +101,7 @@ export function ScatterPlot({
             return (
               <g key={`y-${tick}`}>
                 <line x1={padding.left} x2={width - padding.right} y1={y} y2={y} stroke="var(--rule)" strokeDasharray="4 6" />
-                <text x={padding.left - 12} y={y + 4} textAnchor="end" fontSize="11" fill="var(--ink-muted)">{formatTick(tick, yFormat)}</text>
+                <text x={padding.left - 12} y={y + 4} textAnchor="end" fontSize="11" fontFamily="IBM Plex Mono, monospace" fill="var(--ink-muted)">{formatTick(tick, yFormat)}</text>
               </g>
             );
           })}
@@ -110,28 +110,51 @@ export function ScatterPlot({
             return (
               <g key={`x-${tick}`}>
                 <line x1={x} x2={x} y1={padding.top} y2={height - padding.bottom} stroke="var(--rule)" strokeDasharray="4 6" />
-                <text x={x} y={height - 18} textAnchor="middle" fontSize="11" fill="var(--ink-muted)">{formatTick(tick, xFormat)}</text>
+                <text x={x} y={height - padding.bottom + 22} textAnchor="middle" fontSize="11" fontFamily="IBM Plex Mono, monospace" fill="var(--ink-muted)">{formatTick(tick, xFormat)}</text>
               </g>
             );
           })}
           {normalizedSeries.flatMap(entry =>
-            entry.points.map((point, index) => (
-              <circle
-                key={`${entry.label}-${point.label || index}`}
-                cx={scale(point.x, xDomain.min, xDomain.max, innerWidth, padding.left)}
-                cy={scale(point.y, yDomain.min, yDomain.max, innerHeight, padding.top, true)}
-                r={Math.min(10, Math.max(3, point.radius ?? 4.5))}
-                fill={entry.color}
-                fillOpacity="0.82"
-                stroke="var(--paper)"
-                strokeWidth="1.5"
-              >
-                {point.label ? <title>{point.label}</title> : null}
-              </circle>
-            ))
+            entry.points.map((point, index) => {
+              const cx = scale(point.x, xDomain.min, xDomain.max, innerWidth, padding.left);
+              const cy = scale(point.y, yDomain.min, yDomain.max, innerHeight, padding.top, true);
+              const anchor = cx > width - padding.right - 90 ? "end" : "start";
+              const dx = anchor === "end" ? -9 : 9;
+              return (
+                <g key={`${entry.label}-${point.label || index}`}>
+                  <circle
+                    cx={cx}
+                    cy={cy}
+                    r={Math.min(10, Math.max(3, point.radius ?? 4.5))}
+                    fill={entry.color}
+                    fillOpacity="0.85"
+                    stroke="var(--paper)"
+                    strokeWidth="1.5"
+                  >
+                    {point.label ? <title>{point.label}</title> : null}
+                  </circle>
+                  {point.label ? (
+                    <text
+                      x={cx + dx}
+                      y={cy + 3.5}
+                      textAnchor={anchor}
+                      fontSize="11"
+                      fontFamily="IBM Plex Mono, monospace"
+                      fill="var(--ink-strong)"
+                      stroke="var(--paper)"
+                      strokeWidth="4"
+                      strokeLinejoin="round"
+                      paintOrder="stroke"
+                    >
+                      {point.label}
+                    </text>
+                  ) : null}
+                </g>
+              );
+            })
           )}
-          {xLabel ? <text x={padding.left + innerWidth / 2} y={height - 2} textAnchor="middle" fontSize="11" fill="var(--ink-muted)">{xLabel}</text> : null}
-          {yLabel ? <text x="16" y={padding.top + innerHeight / 2} textAnchor="middle" fontSize="11" fill="var(--ink-muted)" transform={`rotate(-90 16 ${padding.top + innerHeight / 2})`}>{yLabel}</text> : null}
+          {xLabel ? <text x={padding.left + innerWidth / 2} y={height - 12} textAnchor="middle" fontSize="11.5" fontFamily="Inter, sans-serif" fill="var(--ink-muted)">{xLabel}</text> : null}
+          {yLabel ? <text x="16" y={padding.top + innerHeight / 2} textAnchor="middle" fontSize="11.5" fontFamily="Inter, sans-serif" fill="var(--ink-muted)" transform={`rotate(-90 16 ${padding.top + innerHeight / 2})`}>{yLabel}</text> : null}
         </svg>
       </div>
 

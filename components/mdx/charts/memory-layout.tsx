@@ -622,7 +622,7 @@ function Lifetime2DChart({
                 >
                   {customLabel}
                 </text>
-              ) : (
+              ) : stepLabels && stepLabels.length > 0 ? null : (
                 <text
                   x={x}
                   y={pad.top + innerH + 18}

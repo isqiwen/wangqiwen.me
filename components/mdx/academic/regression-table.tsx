@@ -218,7 +218,7 @@ function RegressionCell({
       </div>
       {shouldShowDetail && value.standardError != null ? (
         <div className="text-xs text-[var(--ink-muted)]">
-          ({formatValue(value.standardError)})
+          ({formatStandardError(value.standardError)})
         </div>
       ) : null}
       {shouldShowDetail && value.interval ? (
@@ -228,6 +228,13 @@ function RegressionCell({
       ) : null}
     </div>
   );
+}
+
+function formatStandardError(value: RegressionValue) {
+  const formatted = formatValue(value).trim();
+  return formatted.startsWith("(") && formatted.endsWith(")")
+    ? formatted.slice(1, -1).trim()
+    : formatted;
 }
 
 function formatValue(value: RegressionValue) {

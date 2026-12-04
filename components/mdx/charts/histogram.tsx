@@ -34,7 +34,7 @@ export function Histogram({
   }
 
   const width = 960;
-  const padding = { top: 28, right: 24, bottom: xLabel ? 72 : 52, left: yLabel ? 64 : 54 };
+  const padding = { top: 28, right: 24, bottom: xLabel ? 78 : 52, left: yLabel ? 64 : 54 };
   const innerWidth = width - padding.left - padding.right;
   const innerHeight = height - padding.top - padding.bottom;
   const maxCount = Math.max(...usableBins.map(bin => bin.count), 1);
@@ -43,10 +43,10 @@ export function Histogram({
   const barWidth = innerWidth / usableBins.length;
 
   return (
-    <figure id={id} data-reference-kind={id ? "chart" : undefined} className="my-10 scroll-mt-40">
+    <figure id={id} data-reference-kind={id ? "chart" : undefined} className="my-10 scroll-mt-40 font-sans">
       {title || description ? (
         <div className="mb-5">
-          {title ? <p className="font-semibold text-[var(--ink-strong)]">{title}</p> : null}
+          {title ? <p className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink-strong)]">{title}</p> : null}
           {description ? <p className={`mt-2 ${mdxMutedTextClass}`}>{description}</p> : null}
         </div>
       ) : null}
@@ -57,7 +57,7 @@ export function Histogram({
             return (
               <g key={tick}>
                 <line x1={padding.left} x2={width - padding.right} y1={y} y2={y} stroke="var(--rule)" strokeDasharray="4 6" />
-                <text x={padding.left - 12} y={y + 4} textAnchor="end" fontSize="11" fill="var(--ink-muted)">{tick.toFixed(0)}</text>
+                <text x={padding.left - 12} y={y + 4} textAnchor="end" fontSize="11" fontFamily="IBM Plex Mono, monospace" fill="var(--ink-muted)">{tick.toFixed(0)}</text>
               </g>
             );
           })}
@@ -68,12 +68,12 @@ export function Histogram({
             return (
               <g key={bin.label}>
                 <rect x={x + 1} y={y} width={Math.max(1, barWidth - 2)} height={barHeight} fill={color} opacity="0.82" />
-                <text x={x + barWidth / 2} y={height - 18} textAnchor="middle" fontSize="11" fill="var(--ink-muted)">{bin.label}</text>
+                <text x={x + barWidth / 2} y={height - padding.bottom + 22} textAnchor="middle" fontSize="11" fontFamily="IBM Plex Mono, monospace" fill="var(--ink-muted)">{bin.label}</text>
               </g>
             );
           })}
-          {xLabel ? <text x={padding.left + innerWidth / 2} y={height - 2} textAnchor="middle" fontSize="11" fill="var(--ink-muted)">{xLabel}</text> : null}
-          {yLabel ? <text x="16" y={padding.top + innerHeight / 2} textAnchor="middle" fontSize="11" fill="var(--ink-muted)" transform={`rotate(-90 16 ${padding.top + innerHeight / 2})`}>{yLabel}</text> : null}
+          {xLabel ? <text x={padding.left + innerWidth / 2} y={height - 12} textAnchor="middle" fontSize="11.5" fontFamily="Inter, sans-serif" fill="var(--ink-muted)">{xLabel}</text> : null}
+          {yLabel ? <text x="16" y={padding.top + innerHeight / 2} textAnchor="middle" fontSize="11.5" fontFamily="Inter, sans-serif" fill="var(--ink-muted)" transform={`rotate(-90 16 ${padding.top + innerHeight / 2})`}>{yLabel}</text> : null}
         </svg>
       </div>
       {caption ? <figcaption className={`mt-4 ${mdxMutedTextClass}`}>{caption}</figcaption> : null}

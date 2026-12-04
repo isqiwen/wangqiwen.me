@@ -16,8 +16,13 @@ export function ProofBlock({
   return (
     <section className="my-8 pl-5 scroll-mt-40 sm:pl-6">
       <p className="text-base leading-8 text-[var(--ink-strong)]">
-        <span className="font-semibold">Proof.</span>{" "}
-        {title !== "Proof sketch" ? <span className="italic">{title}.</span> : null}
+        <span className="font-semibold">
+          Proof
+          {title && title !== "Proof sketch" ? (
+            <span className="font-normal italic"> ({title})</span>
+          ) : null}
+          .
+        </span>
         {strategy ? <span className="text-[var(--ink-muted)]"> ({strategy})</span> : null}
       </p>
 
