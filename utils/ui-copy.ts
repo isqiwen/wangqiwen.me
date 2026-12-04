@@ -11,6 +11,11 @@ export const uiCopy = {
     readingTime: "min read",
     tableOfContents: "Table of Contents",
   },
+  postList: {
+    date: "Date",
+    title: "Title",
+    views: "Views",
+  },
   about: "About",
   follow: "Follow",
   source: "Source",

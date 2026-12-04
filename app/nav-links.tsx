@@ -28,8 +28,8 @@ export function NavLinks({ items }: { items: NavLinkItem[] }) {
             aria-current={isActive ? "page" : undefined}
             className={`inline-flex items-center rounded-full px-2 py-1 transition-colors md:border md:px-3.5 md:py-1.5 ${
               isActive
-                ? "font-medium text-[var(--ink-strong)] md:border-[var(--ink-strong)] md:bg-[var(--surface)] md:text-[var(--ink-strong)]"
-                : "hover:text-[var(--ink-strong)] md:border-[var(--pill-border)] md:bg-[var(--pill-bg)] md:text-[var(--ink)] md:hover:border-[var(--ink-muted)]"
+                ? "font-medium text-[var(--ink-strong)] md:border-[var(--rule)] md:bg-[var(--surface)] md:text-[var(--ink-strong)]"
+                : "hover:text-[var(--ink-strong)] md:border-[var(--pill-border)] md:bg-[var(--pill-bg)] md:text-[var(--ink-muted)] md:hover:border-[var(--rule)] md:hover:text-[var(--ink-strong)]"
             }`}
           >
             {item.label}

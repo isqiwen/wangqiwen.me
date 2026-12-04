@@ -22,11 +22,11 @@ export function PostListHeader({
       data-post-list-header="true"
     >
       {dateControl ?? (
-        <span className="flex h-9 w-16 items-center">{uiCopy.post.date}</span>
+        <span className="flex h-9 w-16 items-center">{uiCopy.postList.date}</span>
       )}
-      <span className="grow">{uiCopy.post.title}</span>
+      <span className="grow">{uiCopy.postList.title}</span>
       {viewsControl ?? (
-        <span className="flex h-9 items-center pl-4">{uiCopy.post.views}</span>
+        <span className="flex h-9 items-center pl-4">{uiCopy.postList.views}</span>
       )}
     </header>
   );
@@ -45,7 +45,7 @@ export function PostList({
     return (
       <div
         data-post-list="chronological"
-        className="border-t border-[var(--rule)] py-10 text-[14px] text-[var(--ink-muted)]"
+        className="border-y border-[var(--rule)] py-10 text-[14px] text-[var(--ink-muted)]"
       >
         No published essays yet.
       </div>
@@ -55,7 +55,10 @@ export function PostList({
   const yearGroups = groupPostsByYear(posts);
 
   return (
-    <div data-post-list="chronological" className="post-list">
+    <div
+      data-post-list="chronological"
+      className="post-list border-b border-[var(--rule)]"
+    >
       {yearGroups.map((group, groupIndex) => (
         <div
           key={`${group.year}-${groupIndex}`}
@@ -73,9 +76,9 @@ export function PostList({
               >
                 <Link
                   href={`/${group.year}/${post.id}`}
-                  className="post-list-item flex items-baseline py-3.5 transition-opacity duration-150 focus-visible:underline focus-visible:outline-none"
+                  className="post-list-item group flex items-baseline py-3.5 transition-opacity duration-150 focus-visible:outline-none"
                 >
-                  <span className="grow text-[15px] font-normal leading-[1.45] text-[var(--ink-strong)]">
+                  <span className="grow text-[15px] font-normal leading-[1.45] text-[var(--ink-strong)] decoration-[var(--link-underline)] underline-offset-4 group-hover:underline group-focus-visible:underline">
                     {post.title}
                   </span>
 

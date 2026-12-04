@@ -106,9 +106,9 @@ export function Posts({
                 className={`h-9 w-16 text-left transition-colors hover:text-[var(--ink-strong)] ${
                   sort[0] === "date" ? "text-[var(--ink-strong)]" : ""
                 }`}
-                aria-label={`Sort by ${uiCopy.post.date}`}
+                aria-label={`Sort by ${uiCopy.postList.date}`}
               >
-                {uiCopy.post.date}
+                {uiCopy.postList.date}
               </button>
             }
             viewsControl={
@@ -118,9 +118,9 @@ export function Posts({
                 className={`h-9 pl-4 transition-colors hover:text-[var(--ink-strong)] ${
                   sort[0] === "views" ? "text-[var(--ink-strong)]" : ""
                 }`}
-                aria-label={`Sort by ${uiCopy.post.views}`}
+                aria-label={`Sort by ${uiCopy.postList.views}`}
               >
-                {uiCopy.post.views}
+                {uiCopy.postList.views}
               </button>
             }
           />
