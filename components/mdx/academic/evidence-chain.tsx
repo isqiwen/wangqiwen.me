@@ -17,8 +17,8 @@ const tones: Record<NonNullable<EvidenceChainItem["tone"]>, string> = {
   default: "bg-[var(--ink-muted)]",
   accent: "bg-[var(--ink-strong)]",
   muted: "bg-[var(--rule)]",
-  success: "bg-emerald-600",
-  caution: "bg-amber-600",
+  success: "bg-[var(--chart-up)]",
+  caution: "bg-[var(--chart-4)]",
 };
 
 export function EvidenceChain({ title, caption, items }: EvidenceChainProps) {

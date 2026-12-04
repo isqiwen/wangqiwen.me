@@ -93,6 +93,17 @@
     --code-deleted: #9f2a2a;
     --code-inserted: #2d5a3d;
 
+    /* Adaptive editorial chart palette (warm paper light) */
+    --chart-1: #1e3a5f;
+    --chart-2: #7c2d12;
+    --chart-3: #2d5a3d;
+    --chart-4: #8a4b08;
+    --chart-5: #5b3b6e;
+    --chart-6: #4a5568;
+    --chart-up: #2d5a3d;
+    --chart-down: #9f2a2a;
+    --chart-bar-ink: #faf9f5;
+
     background-color: var(--paper);
     color: var(--ink);
   }
@@ -103,7 +114,7 @@
     --paper-translucent: rgba(20, 20, 19, 0.98);
     --pill-bg: #1c1b19;
     --pill-border: rgba(250, 249, 245, 0.09);
-    --surface: #1e1d1b;
+    --surface: #242320;
     --surface-hover: rgba(250, 249, 245, 0.06);
     --rule: rgba(250, 249, 245, 0.12);
     --ink-strong: #faf9f5;
@@ -130,6 +141,17 @@
     --code-punctuation: #969288;
     --code-deleted: #e58c8c;
     --code-inserted: #8cc49b;
+
+    /* Adaptive editorial chart palette (carbon dark) */
+    --chart-1: #7cb0e6;
+    --chart-2: #e08e67;
+    --chart-3: #7ec296;
+    --chart-4: #e3b372;
+    --chart-5: #b898d4;
+    --chart-6: #98a2b3;
+    --chart-up: #7ec296;
+    --chart-down: #e58c8c;
+    --chart-bar-ink: #141413;
 
     background-color: var(--paper);
     color: var(--ink);

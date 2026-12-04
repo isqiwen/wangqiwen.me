@@ -34,7 +34,7 @@ export async function Header() {
               rel="noreferrer"
               aria-label={followLabel}
               title={followLabel}
-              className="hidden items-center gap-1 rounded-full border border-[var(--pill-border)] bg-[var(--pill-bg)] px-3.5 py-1.5 text-[var(--ink)] transition-colors hover:border-[var(--ink-muted)] hover:text-[var(--ink-strong)] sm:inline-flex"
+              className="hidden items-center gap-1 rounded-full border border-[var(--pill-border)] bg-[var(--pill-bg)] px-3.5 py-1.5 text-[var(--ink)] transition-colors hover:border-[var(--rule)] hover:bg-[var(--surface)] hover:text-[var(--ink-strong)] sm:inline-flex"
             >
               <span>{followLabel}</span>
               <span aria-hidden="true" className="text-[10px] opacity-60">

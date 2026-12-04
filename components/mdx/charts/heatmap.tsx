@@ -76,8 +76,8 @@ export function Heatmap({
                       <div
                         className="px-3 py-3 text-center text-sm font-semibold tabular-nums"
                         style={{
-                          backgroundColor: `hsl(215 ${60 + ratio * 20}% ${95 - ratio * 46}%)`,
-                          color: ratio > 0.58 ? "#ffffff" : "#0f172a",
+                          backgroundColor: `color-mix(in srgb, var(--chart-1) ${Math.round(8 + ratio * 74)}%, var(--surface))`,
+                          color: ratio > 0.62 ? "var(--chart-bar-ink)" : "var(--ink-strong)",
                         }}
                       >
                         {formatHeatmapValue(value, format)}
@@ -99,7 +99,12 @@ function Legend({ lowLabel, highLabel }: { lowLabel: string; highLabel: string }
   return (
     <div className="mt-5 flex items-center gap-3 text-xs uppercase tracking-[0.22em] text-[var(--ink-muted)]">
       <span>{lowLabel}</span>
-      <div className="h-3 w-40 bg-gradient-to-r from-slate-100 via-sky-300 to-sky-700" />
+      <div
+        className="h-3 w-40 border border-[var(--rule)]"
+        style={{
+          background: "linear-gradient(to right, var(--surface), var(--chart-1))",
+        }}
+      />
       <span>{highLabel}</span>
     </div>
   );

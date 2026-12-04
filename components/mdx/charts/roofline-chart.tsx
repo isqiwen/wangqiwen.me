@@ -47,8 +47,19 @@ export type RooflineChartProps = {
 
 export type BottleneckRegime = "memory-bound" | "compute-bound" | "ridge";
 
-const CEILING_COLORS = ["#1e3a5f", "#7c2d12", "#2d5a3d", "#6d4c3d"];
-const KERNEL_COLORS = ["#7c2d12", "#1e3a5f", "#2d5a3d", "#8a4b08", "#5b3b6e"];
+const CEILING_COLORS = [
+  "var(--chart-1)",
+  "var(--chart-2)",
+  "var(--chart-3)",
+  "var(--chart-4)",
+];
+const KERNEL_COLORS = [
+  "var(--chart-2)",
+  "var(--chart-1)",
+  "var(--chart-3)",
+  "var(--chart-4)",
+  "var(--chart-5)",
+];
 
 export function computeRidgePoint(
   peakGflops: number,

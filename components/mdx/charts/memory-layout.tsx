@@ -79,12 +79,12 @@ export type MemoryLayoutAnalysis = {
 };
 
 const BLOCK_PALETTE = [
-  "#1e3a5f",
-  "#7c2d12",
-  "#2d5a3d",
-  "#8a4b08",
-  "#5b3b6e",
-  "#3d5a6c",
+  "var(--chart-1)",
+  "var(--chart-2)",
+  "var(--chart-3)",
+  "var(--chart-4)",
+  "var(--chart-5)",
+  "var(--chart-6)",
 ];
 
 export function formatByteSize(bytes: number): string {
@@ -406,7 +406,7 @@ export function MemoryLayout({
             <strong
               className={`font-medium ${
                 analysis.misalignedCount > 0
-                  ? "text-[#9f2a2a] dark:text-[#e58c8c]"
+                  ? "text-[var(--chart-down)]"
                   : "text-[var(--ink-strong)]"
               }`}
             >
@@ -418,7 +418,7 @@ export function MemoryLayout({
           </span>
         ) : null}
         {analysis.conflicts.length > 0 ? (
-          <span className="font-medium text-[#9f2a2a] dark:text-[#e58c8c]">
+          <span className="font-medium text-[var(--chart-down)]">
             {analysis.conflicts.length} overlap conflict
             {analysis.conflicts.length > 1 ? "s" : ""}
           </span>
@@ -466,12 +466,12 @@ export function MemoryLayout({
               </span>
             ) : null}
             {!activeBlock.aligned ? (
-              <span className="font-mono text-[11px] font-medium text-[#9f2a2a] dark:text-[#e58c8c]">
+              <span className="font-mono text-[11px] font-medium text-[var(--chart-down)]">
                 UNALIGNED
               </span>
             ) : null}
             {conflictSet.has(activeBlock.index) ? (
-              <span className="font-mono text-[11px] font-medium text-[#9f2a2a] dark:text-[#e58c8c]">
+              <span className="font-mono text-[11px] font-medium text-[var(--chart-down)]">
                 OVERLAP
               </span>
             ) : null}
@@ -646,7 +646,7 @@ function Lifetime2DChart({
               x2={width - pad.right}
               y1={yOf(capacityBytes)}
               y2={yOf(capacityBytes)}
-              stroke="#7c2d12"
+              stroke="var(--chart-2)"
               strokeWidth={1.25}
               strokeDasharray="6 4"
             />
@@ -655,7 +655,7 @@ function Lifetime2DChart({
               y={yOf(capacityBytes) - 6}
               textAnchor="end"
               fontSize="10.5"
-              fill="#7c2d12"
+              fill="var(--chart-2)"
               className="font-mono"
             >
               Capacity {formatByteSize(capacityBytes)}
@@ -691,7 +691,7 @@ function Lifetime2DChart({
                 fillOpacity={isSelected ? 0.92 : 0.72}
                 stroke={
                   hasConflict
-                    ? "#dc2626"
+                    ? "var(--chart-down)"
                     : isSelected
                       ? "var(--ink-strong)"
                       : "var(--paper)"
@@ -704,7 +704,8 @@ function Lifetime2DChart({
                   y={yTop + 1 + rectH / 2 + 3.5}
                   textAnchor="middle"
                   fontSize="10.5"
-                  fill="#faf9f5"
+                  fontWeight="500"
+                  fill="var(--chart-bar-ink)"
                   className="pointer-events-none font-mono"
                 >
                   {rectW >= 90
@@ -848,7 +849,7 @@ function LinearStripChart({
                 fillOpacity={isSelected ? 0.94 : 0.78}
                 stroke={
                   hasConflict
-                    ? "#dc2626"
+                    ? "var(--chart-down)"
                     : isSelected
                       ? "var(--ink-strong)"
                       : "var(--paper)"
@@ -861,7 +862,8 @@ function LinearStripChart({
                   y={pad.top + barH / 2 + 4}
                   textAnchor="middle"
                   fontSize="10.5"
-                  fill="#faf9f5"
+                  fontWeight="500"
+                  fill="var(--chart-bar-ink)"
                   className="pointer-events-none font-mono"
                 >
                   {w >= 96

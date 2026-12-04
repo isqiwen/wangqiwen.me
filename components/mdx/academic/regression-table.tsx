@@ -152,7 +152,7 @@ function RegressionPanel({
   return (
     <>
       {panel.title ? (
-        <tr className="border-t border-[var(--rule)] bg-[var(--surface)] ]">
+        <tr className="border-t border-[var(--rule)] bg-[var(--surface)]">
           <th
             colSpan={models.length + 1}
             scope="colgroup"

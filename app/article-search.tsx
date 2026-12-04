@@ -86,7 +86,7 @@ export function ArticleSearch({ articles }: ArticleSearchProps) {
         ref={triggerRef}
         type="button"
         onClick={() => setIsOpen(true)}
-        className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--pill-border)] bg-[var(--pill-bg)] text-[var(--ink-muted)] transition-colors hover:border-[var(--ink-muted)] hover:text-[var(--ink-strong)]"
+        className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--pill-border)] bg-[var(--pill-bg)] text-[var(--ink-muted)] transition-colors hover:border-[var(--rule)] hover:bg-[var(--surface)] hover:text-[var(--ink-strong)]"
         aria-label="Search articles"
         aria-haspopup="dialog"
         aria-expanded={isOpen}
@@ -97,7 +97,7 @@ export function ArticleSearch({ articles }: ArticleSearchProps) {
 
       {isOpen ? (
         <div
-          className="fixed inset-0 z-50 flex items-start justify-center bg-black/45 px-4 pt-[15vh] backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 px-4 pt-[15vh] backdrop-blur-[2px] dark:bg-black/60"
           onMouseDown={event => {
             if (event.target === event.currentTarget) {
               close();

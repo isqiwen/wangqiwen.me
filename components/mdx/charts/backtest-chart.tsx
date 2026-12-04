@@ -117,9 +117,9 @@ export function BacktestChart({
       ) : null}
 
       <div className="flex flex-wrap gap-x-5 gap-y-2">
-        <LegendPill color="#2563eb" label={strategyLabel} />
-        {benchmark.length ? <LegendPill color="#0f766e" label={benchmarkLabel} /> : null}
-        <LegendPill color="#dc2626" label="Drawdown" />
+        <LegendPill color="var(--chart-1)" label={strategyLabel} />
+        {benchmark.length ? <LegendPill color="var(--chart-3)" label={benchmarkLabel} /> : null}
+        <LegendPill color="var(--chart-down)" label="Drawdown" />
       </div>
 
       <div className="mt-5 overflow-x-auto">
@@ -138,7 +138,7 @@ export function BacktestChart({
                   x2={width - padding.right}
                   y1={y}
                   y2={y}
-                  stroke="rgba(148,163,184,0.18)"
+                  stroke="var(--rule)"
                   strokeDasharray="4 6"
                 />
                 <text
@@ -146,7 +146,7 @@ export function BacktestChart({
                   y={y + 4}
                   textAnchor="end"
                   fontSize="11"
-                  fill="#64748b"
+                  fill="var(--ink-muted)"
                 >
                   {formatNumber(value)}
                 </text>
@@ -158,7 +158,7 @@ export function BacktestChart({
             x={padding.left}
             y={padding.top - 10}
             fontSize="11"
-            fill="#64748b"
+            fill="var(--ink-muted)"
             letterSpacing="0.18em"
           >
             Equity Curve
@@ -166,7 +166,7 @@ export function BacktestChart({
 
           <polyline
             fill="none"
-            stroke="#2563eb"
+            stroke="var(--chart-1)"
             strokeWidth="3"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -176,7 +176,7 @@ export function BacktestChart({
           {benchmarkPoints.length ? (
             <polyline
               fill="none"
-              stroke="#0f766e"
+              stroke="var(--chart-3)"
               strokeWidth="2.5"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -189,14 +189,14 @@ export function BacktestChart({
             x2={width - padding.right}
             y1={bottomTop}
             y2={bottomTop}
-            stroke="rgba(15,23,42,0.22)"
+            stroke="var(--rule)"
           />
 
           <text
             x={padding.left}
             y={bottomTop - 10}
             fontSize="11"
-            fill="#64748b"
+            fill="var(--ink-muted)"
             letterSpacing="0.18em"
           >
             Drawdown
@@ -207,8 +207,9 @@ export function BacktestChart({
               drawdownPoints,
               scaleY(0, drawdownMin, 0, bottomInnerHeight, bottomTop),
             )}
-            fill="rgba(220,38,38,0.18)"
-            stroke="#dc2626"
+            fill="var(--chart-down)"
+            fillOpacity="0.16"
+            stroke="var(--chart-down)"
             strokeWidth="2"
           />
 
@@ -221,7 +222,7 @@ export function BacktestChart({
                   x2={width - padding.right}
                   y1={y}
                   y2={y}
-                  stroke="rgba(248,113,113,0.16)"
+                  stroke="var(--rule)"
                   strokeDasharray="4 6"
                 />
                 <text
@@ -229,7 +230,7 @@ export function BacktestChart({
                   y={y + 4}
                   textAnchor="end"
                   fontSize="11"
-                  fill="#64748b"
+                  fill="var(--ink-muted)"
                 >
                   {formatPercent(value)}
                 </text>
@@ -246,7 +247,7 @@ export function BacktestChart({
                 y={bottomTop + bottomInnerHeight + 28}
                 textAnchor="middle"
                 fontSize="11"
-                fill="#64748b"
+                fill="var(--ink-muted)"
               >
                 {label}
               </text>

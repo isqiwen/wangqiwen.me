@@ -45,7 +45,12 @@ export function ThemeToggle() {
   }, [onStorageChange]);
 
   if (preference == null) {
-    return null;
+    return (
+      <span
+        aria-hidden="true"
+        className="inline-flex h-8 w-8 rounded-full border border-transparent"
+      />
+    );
   }
 
   const themeLabel =
@@ -60,7 +65,7 @@ export function ThemeToggle() {
       type="button"
       aria-label={`Toggle theme (current: ${themeLabel})`}
       title={`Theme: ${themeLabel}`}
-      className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--pill-border)] bg-[var(--pill-bg)] text-[var(--ink-muted)] transition-colors hover:border-[var(--ink-muted)] hover:text-[var(--ink-strong)]"
+      className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--pill-border)] bg-[var(--pill-bg)] text-[var(--ink-muted)] transition-colors hover:border-[var(--rule)] hover:bg-[var(--surface)] hover:text-[var(--ink-strong)]"
       onClick={ev => {
         ev.preventDefault();
 

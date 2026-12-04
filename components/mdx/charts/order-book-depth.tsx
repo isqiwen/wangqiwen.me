@@ -280,8 +280,8 @@ export function OrderBookDepth({
     );
   }
 
-  const bidColor = colorScheme === "cn" ? "#9f2a2a" : "#2d5a3d";
-  const askColor = colorScheme === "cn" ? "#2d5a3d" : "#7c2d12";
+  const bidColor = colorScheme === "cn" ? "var(--chart-down)" : "var(--chart-up)";
+  const askColor = colorScheme === "cn" ? "var(--chart-up)" : "var(--chart-down)";
 
   const maxSideDepth = Math.max(
     analysis.totalBidSize,
@@ -320,8 +320,8 @@ export function OrderBookDepth({
             <span
               className={`rounded-sm border px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-[0.08em] ${
                 analysis.spreadGuardStatus === "pass"
-                  ? "border-[var(--rule)] bg-[var(--surface)] text-[#2d5a3d] dark:text-[#8cc49b]"
-                  : "border-[#9f2a2a] bg-[var(--surface)] text-[#9f2a2a] dark:border-[#e58c8c] dark:text-[#e58c8c]"
+                  ? "border-[var(--rule)] bg-[var(--surface)] text-[var(--chart-up)]"
+                  : "border-[var(--chart-down)] bg-[var(--surface)] text-[var(--chart-down)]"
               }`}
             >
               Spread guard: {analysis.spreadGuardStatus.toUpperCase()}
@@ -472,7 +472,7 @@ export function OrderBookDepth({
                 </strong>
               </span>
               {sweep.unfilledQty > 0 ? (
-                <span className="font-medium text-[#9f2a2a] dark:text-[#e58c8c]">
+                <span className="font-medium text-[var(--chart-down)]">
                   Unfilled: {sweep.unfilledQty} {unitLabel}
                 </span>
               ) : null}

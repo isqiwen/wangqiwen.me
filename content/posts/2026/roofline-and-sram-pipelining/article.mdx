@@ -67,13 +67,13 @@ Plotting both hardware roofs and our GEMM operating points on the same log-log p
       label: "SimNPU-v1 (16.4T / 512 GB/s)",
       peakGflops: 16384,
       bandwidthGbps: 512,
-      color: "#1e3a5f",
+      color: "var(--chart-1)",
     },
     {
       label: "RTX 4060 Ti CUDA (22T / 288 GB/s)",
       peakGflops: 22000,
       bandwidthGbps: 288,
-      color: "#7c2d12",
+      color: "var(--chart-2)",
       dashed: true,
     },
   ]}
@@ -83,7 +83,7 @@ Plotting both hardware roofs and our GEMM operating points on the same log-log p
       intensity: 0.5,
       gflops: 68.6,
       ceiling: "RTX 4060 Ti CUDA (22T / 288 GB/s)",
-      color: "#7c2d12",
+      color: "var(--chart-2)",
       note: "Measured 30.5 μs wall time on RTX 4060 Ti; memory-bandwidth + launch-floor bound.",
     },
     {
@@ -91,7 +91,7 @@ Plotting both hardware roofs and our GEMM operating points on the same log-log p
       intensity: 3.94,
       gflops: 548.4,
       ceiling: "RTX 4060 Ti CUDA (22T / 288 GB/s)",
-      color: "#9a3412",
+      color: "var(--chart-2)",
       note: "Measured 30.6 μs wall time—identical latency to M=1 with 8.0x effective throughput.",
     },
     {
@@ -99,7 +99,7 @@ Plotting both hardware roofs and our GEMM operating points on the same log-log p
       intensity: 0.5,
       gflops: 253.3,
       ceiling: "SimNPU-v1 (16.4T / 512 GB/s)",
-      color: "#1e3a5f",
+      color: "var(--chart-1)",
       note: "8.28 μs (8,280 cycles); pinned to the 512 GB/s HBM slope.",
     },
     {
@@ -107,7 +107,7 @@ Plotting both hardware roofs and our GEMM operating points on the same log-log p
       intensity: 3.74,
       gflops: 1885.9,
       ceiling: "SimNPU-v1 (16.4T / 512 GB/s)",
-      color: "#2563eb",
+      color: "var(--chart-1)",
       note: "8.90 μs (8,896 cycles); 7.4x throughput at only +7.4% simulated latency.",
     },
     {
@@ -115,7 +115,7 @@ Plotting both hardware roofs and our GEMM operating points on the same log-log p
       intensity: 30.12,
       gflops: 7943.8,
       ceiling: "SimNPU-v1 (16.4T / 512 GB/s)",
-      color: "#8a4b08",
+      color: "var(--chart-4)",
       note: "33.79 μs without double buffering (0% DMA/Cube overlap); loses 48.5% to serialization bubbles.",
     },
     {
@@ -123,7 +123,7 @@ Plotting both hardware roofs and our GEMM operating points on the same log-log p
       intensity: 30.12,
       gflops: 13797.1,
       ceiling: "SimNPU-v1 (16.4T / 512 GB/s)",
-      color: "#2d5a3d",
+      color: "var(--chart-3)",
       note: "19.46 μs with Ping/Pong double buffering (87.5% overlap); 1.74x speedup reaching 89.5% of roof.",
     },
   ]}

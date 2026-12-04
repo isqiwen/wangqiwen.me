@@ -79,9 +79,15 @@ type Palette = {
   down: string;
   upVolume: string;
   downVolume: string;
+  overlays: string[];
 };
 
-const DEFAULT_OVERLAY_COLORS = ["#2563eb", "#d97706", "#7c3aed", "#0891b2"];
+const DEFAULT_OVERLAY_VARS = [
+  "var(--chart-1)",
+  "var(--chart-4)",
+  "var(--chart-5)",
+  "var(--chart-2)",
+];
 
 function toChartTime(value: string | number): Time {
   return (typeof value === "number" ? (value as UTCTimestamp) : value) as Time;
@@ -93,34 +99,40 @@ function readThemePalette(isDark: boolean, colorScheme: "us" | "cn"): Palette {
       ? getComputedStyle(document.documentElement)
       : null;
 
-  const background =
-    styles?.getPropertyValue("--paper").trim() ||
-    (isDark ? "#141413" : "#faf9f5");
-  const text =
-    styles?.getPropertyValue("--ink-muted").trim() ||
-    (isDark ? "#969288" : "#6e6b64");
+  const readVar = (name: string, fallback: string) =>
+    styles?.getPropertyValue(name).trim() || fallback;
 
-  const green = isDark ? "#26a69a" : "#15803d";
-  const red = isDark ? "#ef5350" : "#b91c1c";
+  const background = readVar("--paper", isDark ? "#141413" : "#faf9f5");
+  const text = readVar("--ink-muted", isDark ? "#a39f95" : "#5e5d59");
+
+  const green = readVar("--chart-up", isDark ? "#7ec296" : "#2d5a3d");
+  const red = readVar("--chart-down", isDark ? "#e58c8c" : "#9f2a2a");
   const greenVol = isDark
-    ? "rgba(38, 166, 154, 0.24)"
-    : "rgba(21, 128, 61, 0.20)";
+    ? "rgba(126, 194, 150, 0.24)"
+    : "rgba(45, 90, 61, 0.20)";
   const redVol = isDark
-    ? "rgba(239, 83, 80, 0.24)"
-    : "rgba(185, 28, 28, 0.20)";
+    ? "rgba(229, 140, 140, 0.24)"
+    : "rgba(159, 42, 42, 0.20)";
+  const overlays = [
+    readVar("--chart-1", isDark ? "#7cb0e6" : "#1e3a5f"),
+    readVar("--chart-4", isDark ? "#e3b372" : "#8a4b08"),
+    readVar("--chart-5", isDark ? "#b898d4" : "#5b3b6e"),
+    readVar("--chart-2", isDark ? "#e08e67" : "#7c2d12"),
+  ];
 
   const isCn = colorScheme === "cn";
 
   return {
     background,
     text,
-    grid: isDark ? "rgba(255, 255, 255, 0.06)" : "rgba(17, 17, 16, 0.06)",
-    border: isDark ? "rgba(255, 255, 255, 0.12)" : "rgba(17, 17, 16, 0.12)",
-    crosshair: isDark ? "rgba(244, 244, 242, 0.35)" : "rgba(17, 17, 16, 0.30)",
+    grid: isDark ? "rgba(250, 249, 245, 0.06)" : "rgba(20, 20, 19, 0.06)",
+    border: isDark ? "rgba(250, 249, 245, 0.12)" : "rgba(20, 20, 19, 0.12)",
+    crosshair: isDark ? "rgba(250, 249, 245, 0.35)" : "rgba(20, 20, 19, 0.30)",
     up: isCn ? red : green,
     down: isCn ? green : red,
     upVolume: isCn ? redVol : greenVol,
     downVolume: isCn ? greenVol : redVol,
+    overlays,
   };
 }
 
@@ -233,12 +245,12 @@ export function CandleChart({
             vertLine: {
               color: palette.crosshair,
               style: LineStyle.Dashed,
-              labelBackgroundColor: isDark ? "#27292d" : "#111110",
+              labelBackgroundColor: isDark ? "#242320" : "#141413",
             },
             horzLine: {
               color: palette.crosshair,
               style: LineStyle.Dashed,
-              labelBackgroundColor: isDark ? "#27292d" : "#111110",
+              labelBackgroundColor: isDark ? "#242320" : "#141413",
             },
           },
           rightPriceScale: {
@@ -305,7 +317,7 @@ export function CandleChart({
           const lineSeries = chart.addSeries(LineSeries, {
             color:
               overlay.color ??
-              DEFAULT_OVERLAY_COLORS[index % DEFAULT_OVERLAY_COLORS.length],
+              palette.overlays[index % palette.overlays.length],
             lineWidth: overlay.lineWidth ?? 2,
             priceLineVisible: false,
             lastValueVisible: false,
@@ -437,8 +449,8 @@ export function CandleChart({
                     style={{
                       backgroundColor:
                         overlay.color ??
-                        DEFAULT_OVERLAY_COLORS[
-                          index % DEFAULT_OVERLAY_COLORS.length
+                        DEFAULT_OVERLAY_VARS[
+                          index % DEFAULT_OVERLAY_VARS.length
                         ],
                     }}
                   />

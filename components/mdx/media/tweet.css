@@ -6,42 +6,42 @@
   --tweet-font-color: inherit;
 
   /* light colors override */
-  --tweet-bg-color-hover: --tweet-bg-color;
-  --tweet-color-blue-secondary: theme("colors.gray.600");
-  --tweet-color-blue-secondary-hover: theme("colors.gray.100");
-  --tweet-font-color-secondary: theme("colors.gray.500");
+  --tweet-bg-color-hover: var(--paper);
+  --tweet-color-blue-secondary: var(--ink-muted);
+  --tweet-color-blue-secondary-hover: var(--surface);
+  --tweet-font-color-secondary: var(--ink-muted);
 
   /* these are all default, but we reset them so they don't get
    * overriden by the media(prefers-color-scheme: dark) selector
    * which forces the tweet to be dark even though we allow the
    * user to force-select a light theme */
-  --tweet-bg-color: #fff;
-  --tweet-quoted-bg-color-hover: rgba(0, 0, 0, 0.03);
-  --tweet-border: 1px solid rgb(207, 217, 222);
+  --tweet-bg-color: var(--paper);
+  --tweet-quoted-bg-color-hover: var(--surface-hover);
+  --tweet-border: 1px solid var(--rule);
   --tweet-skeleton-gradient: linear-gradient(
     270deg,
-    #fafafa,
-    #eaeaea,
-    #eaeaea,
-    #fafafa
+    var(--paper),
+    var(--surface),
+    var(--surface),
+    var(--paper)
   );
   --tweet-color-red-primary: rgb(249, 24, 128);
   --tweet-color-red-primary-hover: rgba(249, 24, 128, 0.1);
   --tweet-color-green-primary: rgb(0, 186, 124);
   --tweet-color-green-primary-hover: rgba(0, 186, 124, 0.1);
   --tweet-twitter-icon-color: var(--tweet-font-color);
-  --tweet-verified-old-color: rgb(130, 154, 171);
+  --tweet-verified-old-color: var(--ink-muted);
   --tweet-verified-blue-color: var(--tweet-color-blue-primary);
 }
 
 .dark .tweet .react-tweet-theme {
-  --tweet-bg-color: #222;
-  --tweet-bg-color-hover: #222;
-  --tweet-quoted-bg-color-hover: rgba(255, 255, 255, 0.03);
-  --tweet-border: 1px solid #333;
-  --tweet-color-blue-secondary: theme("colors.white");
-  --tweet-color-blue-secondary-hover: #333;
-  --tweet-font-color-secondary: theme("colors.gray.400");
+  --tweet-bg-color: var(--surface);
+  --tweet-bg-color-hover: var(--surface);
+  --tweet-quoted-bg-color-hover: var(--surface-hover);
+  --tweet-border: 1px solid var(--rule);
+  --tweet-color-blue-secondary: var(--ink-strong);
+  --tweet-color-blue-secondary-hover: var(--surface-hover);
+  --tweet-font-color-secondary: var(--ink-muted);
 }
 
 .tweet .react-tweet-theme p {
@@ -50,17 +50,21 @@
 }
 
 .tweet .react-tweet-theme p a {
-  /* TODO: figure out a way to reuse this with `a.tsx` so that we are
-   * not repeating stuff that we'll have to manually keep in sync */
-  @apply border-b transition-[border-color] border-gray-300 hover:border-gray-600;
-}
-
-.dark .tweet .react-tweet-theme p a {
-  /* TODO: figure out a way to reuse this with `a.tsx` so that we are
-   * not repeating stuff that we'll have to manually keep in sync */
-  @apply text-white border-gray-500 hover:border-white;
+  border-bottom: 1px solid var(--link-underline);
+  transition: border-color 140ms ease, color 140ms ease;
 }
 
 .tweet .react-tweet-theme p a:hover {
+  border-bottom-color: var(--ink-strong);
+  text-decoration: none;
+}
+
+.dark .tweet .react-tweet-theme p a {
+  color: var(--ink-strong);
+  border-bottom-color: var(--link-underline);
+}
+
+.dark .tweet .react-tweet-theme p a:hover {
+  border-bottom-color: var(--ink-strong);
   text-decoration: none;
 }

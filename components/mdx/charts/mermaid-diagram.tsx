@@ -66,15 +66,45 @@ export function MermaidDiagram({
       try {
         const renderedSvg = await enqueueMermaidRender(async () => {
           const mermaid = (await import("mermaid")).default;
+          const useCustomTheme = !theme;
+          const themeVariables = isDark
+            ? {
+                background: "#141413",
+                primaryColor: "#1e1d1b",
+                primaryTextColor: "#faf9f5",
+                primaryBorderColor: "#46433e",
+                lineColor: "#827e75",
+                secondaryColor: "#242220",
+                tertiaryColor: "#1c1b19",
+                edgeLabelBackground: "#141413",
+                clusterBkg: "#1a1917",
+                clusterBorder: "#3a3834",
+                fontFamily: "Inter, sans-serif",
+              }
+            : {
+                background: "#faf9f5",
+                primaryColor: "#f0eee6",
+                primaryTextColor: "#141413",
+                primaryBorderColor: "#c8c5b8",
+                lineColor: "#5e5d59",
+                secondaryColor: "#f5f4ec",
+                tertiaryColor: "#faf9f5",
+                edgeLabelBackground: "#faf9f5",
+                clusterBkg: "#f5f4ec",
+                clusterBorder: "#dedcd1",
+                fontFamily: "Inter, sans-serif",
+              };
+
           mermaid.initialize({
             startOnLoad: false,
             securityLevel: "strict",
-            theme: resolvedTheme,
+            theme: useCustomTheme ? "base" : resolvedTheme,
+            ...(useCustomTheme ? { themeVariables } : {}),
             fontFamily: "Inter, sans-serif",
           });
 
           const { svg: output } = await mermaid.render(
-            `mdx-mermaid-${diagramId}-${resolvedTheme}`,
+            `mdx-mermaid-${diagramId}-${isDark ? "dark" : "light"}-${resolvedTheme}`,
             chart.trim(),
           );
           return output;
@@ -101,7 +131,7 @@ export function MermaidDiagram({
     return () => {
       cancelled = true;
     };
-  }, [chart, diagramId, resolvedTheme]);
+  }, [chart, diagramId, isDark, resolvedTheme, theme]);
 
   return (
     <figure

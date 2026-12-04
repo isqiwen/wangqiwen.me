@@ -23,7 +23,13 @@ type BoxPlotProps = {
   height?: number;
 };
 
-const COLORS = ["#2563eb", "#0f766e", "#7c3aed", "#ea580c", "#db2777"];
+const COLORS = [
+  "var(--chart-1)",
+  "var(--chart-2)",
+  "var(--chart-3)",
+  "var(--chart-4)",
+  "var(--chart-5)",
+];
 
 export function BoxPlot({
   id,
@@ -70,8 +76,8 @@ export function BoxPlot({
             const y = scaleY(tick, domainMin, domainMax, innerHeight, padding.top);
             return (
               <g key={tick}>
-                <line x1={padding.left} x2={width - padding.right} y1={y} y2={y} stroke="rgba(148,163,184,0.22)" strokeDasharray="4 6" />
-                <text x={padding.left - 12} y={y + 4} textAnchor="end" fontSize="11" fill="#64748b">{formatTick(tick, yFormat)}</text>
+                <line x1={padding.left} x2={width - padding.right} y1={y} y2={y} stroke="var(--rule)" strokeDasharray="4 6" />
+                <text x={padding.left - 12} y={y + 4} textAnchor="end" fontSize="11" fill="var(--ink-muted)">{formatTick(tick, yFormat)}</text>
               </g>
             );
           })}
@@ -90,11 +96,11 @@ export function BoxPlot({
                 <line x1={center - boxWidth * 0.24} x2={center + boxWidth * 0.24} y1={lower} y2={lower} stroke={color} strokeWidth="2" />
                 <rect x={center - boxWidth / 2} y={Math.min(q1, q3)} width={boxWidth} height={Math.max(1, Math.abs(q1 - q3))} fill={color} fillOpacity="0.2" stroke={color} strokeWidth="2" />
                 <line x1={center - boxWidth / 2} x2={center + boxWidth / 2} y1={median} y2={median} stroke={color} strokeWidth="3" />
-                <text x={center} y={height - 18} textAnchor="middle" fontSize="11" fill="#64748b">{item.label}</text>
+                <text x={center} y={height - 18} textAnchor="middle" fontSize="11" fill="var(--ink-muted)">{item.label}</text>
               </g>
             );
           })}
-          {yLabel ? <text x="16" y={padding.top + innerHeight / 2} textAnchor="middle" fontSize="11" fill="#64748b" transform={`rotate(-90 16 ${padding.top + innerHeight / 2})`}>{yLabel}</text> : null}
+          {yLabel ? <text x="16" y={padding.top + innerHeight / 2} textAnchor="middle" fontSize="11" fill="var(--ink-muted)" transform={`rotate(-90 16 ${padding.top + innerHeight / 2})`}>{yLabel}</text> : null}
         </svg>
       </div>
       {caption ? <figcaption className={`mt-4 ${mdxMutedTextClass}`}>{caption}</figcaption> : null}

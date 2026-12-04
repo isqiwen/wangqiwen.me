@@ -112,7 +112,7 @@ function Facsimile({
 }) {
   return (
     <div className={readingLayout ? "max-w-3xl" : ""}>
-      <div className="border border-[var(--rule)] bg-[var(--surface)] p-3 ]">
+      <div className="border border-[var(--rule)] bg-[var(--surface)] p-3">
         <RawImage
           src={facsimile.src}
           alt={facsimile.alt}

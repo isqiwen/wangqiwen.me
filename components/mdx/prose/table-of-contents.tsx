@@ -199,7 +199,7 @@ export function TableOfContents() {
       <div
         ref={mobileBarRef}
         className={`sticky top-16 z-30 -mx-4 mb-8 border-y border-[var(--rule)] bg-[var(--paper-translucent)] backdrop-blur-md transition-shadow duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] sm:-mx-6 md:top-20 md:mx-0 min-[1200px]:hidden ${
- mobileOpen ? "shadow-[0_14px_34px_-18px_rgba(20,20,19,0.16)]" : ""
+ mobileOpen ? "shadow-[0_14px_34px_-18px_rgba(20,20,19,0.16)] dark:shadow-[0_18px_40px_-14px_rgba(0,0,0,0.65)]" : ""
  }`}
       >
         <button
@@ -269,7 +269,7 @@ export function TableOfContents() {
  : "pointer-events-none -translate-y-1.5 opacity-0"
  } ${
  desktopOpen
- ? "shadow-[0_14px_34px_-18px_rgba(20,20,19,0.16)]"
+ ? "shadow-[0_14px_34px_-18px_rgba(20,20,19,0.16)] dark:shadow-[0_18px_40px_-14px_rgba(0,0,0,0.65)]"
  : ""
  }`}
             >

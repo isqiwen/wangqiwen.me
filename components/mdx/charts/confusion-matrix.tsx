@@ -70,12 +70,12 @@ export function ConfusionMatrix({
                         className="px-3 py-3 text-center text-sm font-semibold tabular-nums"
                         style={{
                           backgroundColor: isDiagonal
-                            ? `hsl(145 ${55 + ratio * 20}% ${95 - ratio * 42}%)`
-                            : `hsl(210 ${30 + ratio * 25}% ${97 - ratio * 38}%)`,
-                          color: ratio > 0.58 ? "#ffffff" : "#0f172a",
+                            ? `color-mix(in srgb, var(--chart-up) ${Math.round(12 + ratio * 68)}%, var(--surface))`
+                            : `color-mix(in srgb, var(--chart-1) ${Math.round(6 + ratio * 58)}%, var(--surface))`,
+                          color: ratio > 0.62 ? "var(--chart-bar-ink)" : "var(--ink-strong)",
                           boxShadow: isDiagonal
-                            ? "inset 0 0 0 1px rgba(22,163,74,0.28)"
-                            : "inset 0 0 0 1px rgba(100,116,139,0.14)",
+                            ? "inset 0 0 0 1px color-mix(in srgb, var(--chart-up) 42%, transparent)"
+                            : "inset 0 0 0 1px var(--rule)",
                         }}
                       >
                         {normalize ? `${(value * 100).toFixed(1)}%` : value.toFixed(0)}

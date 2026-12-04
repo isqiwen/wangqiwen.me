@@ -19,7 +19,7 @@ export function Steps({
             {index < items.length - 1 ? (
               <span
                 aria-hidden="true"
-                className="absolute left-[-1.78125rem] top-2.5 bottom-[-2.125rem] w-px -translate-x-1/2 bg-[var(--surface)]"
+                className="absolute left-[-1.78125rem] top-2.5 bottom-[-2.125rem] w-px -translate-x-1/2 bg-[var(--rule)]"
               />
             ) : null}
             <span

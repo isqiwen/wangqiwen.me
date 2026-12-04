@@ -18,8 +18,8 @@ const tones: Record<NonNullable<DecisionBranch["tone"]>, string> = {
   default: "border-[var(--ink-muted)]",
   accent: "border-[var(--ink-strong)]",
   muted: "border-[var(--rule)]",
-  success: "border-emerald-600",
-  caution: "border-amber-600",
+  success: "border-[var(--chart-up)]",
+  caution: "border-[var(--chart-4)]",
 };
 
 export function DecisionTree({

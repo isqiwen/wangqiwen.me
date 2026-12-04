@@ -30,7 +30,13 @@ type ScatterPlotProps = {
   height?: number;
 };
 
-const COLORS = ["#2563eb", "#0f766e", "#7c3aed", "#ea580c", "#db2777"];
+const COLORS = [
+  "var(--chart-1)",
+  "var(--chart-2)",
+  "var(--chart-3)",
+  "var(--chart-4)",
+  "var(--chart-5)",
+];
 
 export function ScatterPlot({
   id,
@@ -94,8 +100,8 @@ export function ScatterPlot({
             const y = scale(tick, yDomain.min, yDomain.max, innerHeight, padding.top, true);
             return (
               <g key={`y-${tick}`}>
-                <line x1={padding.left} x2={width - padding.right} y1={y} y2={y} stroke="rgba(148,163,184,0.22)" strokeDasharray="4 6" />
-                <text x={padding.left - 12} y={y + 4} textAnchor="end" fontSize="11" fill="#64748b">{formatTick(tick, yFormat)}</text>
+                <line x1={padding.left} x2={width - padding.right} y1={y} y2={y} stroke="var(--rule)" strokeDasharray="4 6" />
+                <text x={padding.left - 12} y={y + 4} textAnchor="end" fontSize="11" fill="var(--ink-muted)">{formatTick(tick, yFormat)}</text>
               </g>
             );
           })}
@@ -103,8 +109,8 @@ export function ScatterPlot({
             const x = scale(tick, xDomain.min, xDomain.max, innerWidth, padding.left);
             return (
               <g key={`x-${tick}`}>
-                <line x1={x} x2={x} y1={padding.top} y2={height - padding.bottom} stroke="rgba(148,163,184,0.14)" strokeDasharray="4 6" />
-                <text x={x} y={height - 18} textAnchor="middle" fontSize="11" fill="#64748b">{formatTick(tick, xFormat)}</text>
+                <line x1={x} x2={x} y1={padding.top} y2={height - padding.bottom} stroke="var(--rule)" strokeDasharray="4 6" />
+                <text x={x} y={height - 18} textAnchor="middle" fontSize="11" fill="var(--ink-muted)">{formatTick(tick, xFormat)}</text>
               </g>
             );
           })}
@@ -116,16 +122,16 @@ export function ScatterPlot({
                 cy={scale(point.y, yDomain.min, yDomain.max, innerHeight, padding.top, true)}
                 r={Math.min(10, Math.max(3, point.radius ?? 4.5))}
                 fill={entry.color}
-                fillOpacity="0.75"
-                stroke="#ffffff"
+                fillOpacity="0.82"
+                stroke="var(--paper)"
                 strokeWidth="1.5"
               >
                 {point.label ? <title>{point.label}</title> : null}
               </circle>
             ))
           )}
-          {xLabel ? <text x={padding.left + innerWidth / 2} y={height - 2} textAnchor="middle" fontSize="11" fill="#64748b">{xLabel}</text> : null}
-          {yLabel ? <text x="16" y={padding.top + innerHeight / 2} textAnchor="middle" fontSize="11" fill="#64748b" transform={`rotate(-90 16 ${padding.top + innerHeight / 2})`}>{yLabel}</text> : null}
+          {xLabel ? <text x={padding.left + innerWidth / 2} y={height - 2} textAnchor="middle" fontSize="11" fill="var(--ink-muted)">{xLabel}</text> : null}
+          {yLabel ? <text x="16" y={padding.top + innerHeight / 2} textAnchor="middle" fontSize="11" fill="var(--ink-muted)" transform={`rotate(-90 16 ${padding.top + innerHeight / 2})`}>{yLabel}</text> : null}
         </svg>
       </div>
 

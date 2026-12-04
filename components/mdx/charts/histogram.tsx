@@ -25,7 +25,7 @@ export function Histogram({
   bins,
   xLabel,
   yLabel = "Count",
-  color = "#2563eb",
+  color = "var(--chart-1)",
   height = 340,
 }: HistogramProps) {
   const usableBins = bins.filter(bin => bin.label.trim() && Number.isFinite(bin.count) && bin.count >= 0);
@@ -56,8 +56,8 @@ export function Histogram({
             const y = padding.top + innerHeight - (tick / domainMax) * innerHeight;
             return (
               <g key={tick}>
-                <line x1={padding.left} x2={width - padding.right} y1={y} y2={y} stroke="rgba(148,163,184,0.22)" strokeDasharray="4 6" />
-                <text x={padding.left - 12} y={y + 4} textAnchor="end" fontSize="11" fill="#64748b">{tick.toFixed(0)}</text>
+                <line x1={padding.left} x2={width - padding.right} y1={y} y2={y} stroke="var(--rule)" strokeDasharray="4 6" />
+                <text x={padding.left - 12} y={y + 4} textAnchor="end" fontSize="11" fill="var(--ink-muted)">{tick.toFixed(0)}</text>
               </g>
             );
           })}
@@ -68,12 +68,12 @@ export function Histogram({
             return (
               <g key={bin.label}>
                 <rect x={x + 1} y={y} width={Math.max(1, barWidth - 2)} height={barHeight} fill={color} opacity="0.82" />
-                <text x={x + barWidth / 2} y={height - 18} textAnchor="middle" fontSize="11" fill="#64748b">{bin.label}</text>
+                <text x={x + barWidth / 2} y={height - 18} textAnchor="middle" fontSize="11" fill="var(--ink-muted)">{bin.label}</text>
               </g>
             );
           })}
-          {xLabel ? <text x={padding.left + innerWidth / 2} y={height - 2} textAnchor="middle" fontSize="11" fill="#64748b">{xLabel}</text> : null}
-          {yLabel ? <text x="16" y={padding.top + innerHeight / 2} textAnchor="middle" fontSize="11" fill="#64748b" transform={`rotate(-90 16 ${padding.top + innerHeight / 2})`}>{yLabel}</text> : null}
+          {xLabel ? <text x={padding.left + innerWidth / 2} y={height - 2} textAnchor="middle" fontSize="11" fill="var(--ink-muted)">{xLabel}</text> : null}
+          {yLabel ? <text x="16" y={padding.top + innerHeight / 2} textAnchor="middle" fontSize="11" fill="var(--ink-muted)" transform={`rotate(-90 16 ${padding.top + innerHeight / 2})`}>{yLabel}</text> : null}
         </svg>
       </div>
       {caption ? <figcaption className={`mt-4 ${mdxMutedTextClass}`}>{caption}</figcaption> : null}

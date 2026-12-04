@@ -65,16 +65,22 @@ type TimelineTraceProps = {
 };
 
 const LANE_COLORS: Record<string, string> = {
-  HOST: "#4a5568",
-  CPU: "#4a5568",
-  DMA: "#7c2d12",
-  CUBE: "#1e3a5f",
-  VECTOR: "#2d5a3d",
-  CUDA: "#1e3a5f",
-  STREAM: "#2d5a3d",
+  HOST: "var(--chart-6)",
+  CPU: "var(--chart-6)",
+  DMA: "var(--chart-2)",
+  CUBE: "var(--chart-1)",
+  VECTOR: "var(--chart-3)",
+  CUDA: "var(--chart-1)",
+  STREAM: "var(--chart-3)",
 };
 
-const FALLBACK_COLORS = ["#1e3a5f", "#7c2d12", "#2d5a3d", "#8a4b08", "#5b3b6e"];
+const FALLBACK_COLORS = [
+  "var(--chart-1)",
+  "var(--chart-2)",
+  "var(--chart-3)",
+  "var(--chart-4)",
+  "var(--chart-5)",
+];
 
 export function mergeIntervals(intervals: Array<[number, number]>): number {
   const valid = intervals.filter(
@@ -392,7 +398,7 @@ export function TimelineTrace({
                           width: `${widthPct}%`,
                           backgroundColor: event.color ?? laneColor,
                         }}
-                        className={`absolute top-1 bottom-1 flex items-center overflow-hidden rounded-[3px] px-1.5 text-left font-mono text-[10.5px] leading-none text-white transition-opacity ${
+                        className={`absolute top-1 bottom-1 flex items-center overflow-hidden rounded-[3px] px-1.5 text-left font-mono text-[10.5px] font-medium leading-none text-[var(--chart-bar-ink)] transition-opacity ${
  isSelected
  ? "opacity-100 ring-1 ring-[var(--ink-strong)] ring-offset-1 ring-offset-[var(--paper)]"
  : "opacity-85 hover:opacity-100"

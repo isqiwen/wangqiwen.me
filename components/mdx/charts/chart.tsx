@@ -36,7 +36,13 @@ type ChartProps = {
   barMode?: "grouped" | "stacked";
 };
 
-const DEFAULT_COLORS = ["#2563eb", "#0f766e", "#7c3aed", "#ea580c", "#db2777"];
+const DEFAULT_COLORS = [
+  "var(--chart-1)",
+  "var(--chart-2)",
+  "var(--chart-3)",
+  "var(--chart-4)",
+  "var(--chart-5)",
+];
 
 export function Chart({
   id,
@@ -182,7 +188,7 @@ export function Chart({
                   x2={width - padding.right}
                   y1={y}
                   y2={y}
-                  stroke="rgba(148,163,184,0.22)"
+                  stroke="var(--rule)"
                   strokeDasharray="4 6"
                 />
                 <text
@@ -190,7 +196,7 @@ export function Chart({
                   y={y + 4}
                   textAnchor="end"
                   fontSize="11"
-                  fill="#64748b"
+                  fill="var(--ink-muted)"
                 >
                   {formatTick(tick, yFormat)}
                 </text>
@@ -203,7 +209,7 @@ export function Chart({
             x2={width - padding.right}
             y1={zeroLineY}
             y2={zeroLineY}
-            stroke="rgba(15,23,42,0.22)"
+            stroke="var(--rule)"
           />
 
           {labels.map((label, index) => {
@@ -221,7 +227,7 @@ export function Chart({
                 y={height - 18}
                 textAnchor="middle"
                 fontSize="11"
-                fill="#64748b"
+                fill="var(--ink-muted)"
               >
                 {label}
               </text>
@@ -427,7 +433,7 @@ export function Chart({
                     cy={point.y}
                     r="4"
                     fill={entry.color}
-                    stroke="#ffffff"
+                    stroke="var(--paper)"
                     strokeWidth="2"
                   />
                 ))}

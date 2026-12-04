@@ -31,7 +31,7 @@ const tones: Record<NonNullable<ArchitectureNode["tone"]>, string> = {
   default: "border-[var(--ink-muted)]",
   accent: "border-[var(--ink-strong)]",
   muted: "border-[var(--rule)]",
-  success: "border-[#2d5a3d] dark:border-[#8cc49b]",
+  success: "border-[var(--chart-up)]",
 };
 
 export function ArchitectureDiagram({
