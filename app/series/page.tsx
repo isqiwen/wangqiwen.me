@@ -29,10 +29,7 @@ export default async function SeriesPage() {
       </header>
 
       {series.length > 0 ? (
-        <ul
-          className="post-list border-b border-[var(--rule)]"
-          aria-label="Series"
-        >
+        <ul className="post-list" aria-label="Series">
           {series.map(definition => (
             <li key={definition.slug} className="border-t border-[var(--rule)]">
               <Link
@@ -56,7 +53,7 @@ export default async function SeriesPage() {
           ))}
         </ul>
       ) : (
-        <p className="border-y border-[var(--rule)] py-8 text-[14px] text-[var(--ink-muted)]">
+        <p className="border-t border-[var(--rule)] py-8 text-[14px] text-[var(--ink-muted)]">
           No published series yet.
         </p>
       )}

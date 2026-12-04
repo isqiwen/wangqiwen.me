@@ -77,7 +77,7 @@ export default async function SeriesDetailPage({ params }: SeriesPageProps) {
       </header>
 
       <ol
-        className="post-list border-b border-[var(--rule)]"
+        className="post-list"
         aria-label={`${definition.title} articles`}
       >
         {seriesPosts.map((post, index) => (

@@ -37,10 +37,7 @@ export default async function TopicsPage() {
             <span>Essays</span>
           </div>
 
-          <ul
-            className="post-list border-b border-[var(--rule)]"
-            aria-label="Topics"
-          >
+          <ul className="post-list" aria-label="Topics">
             {topics.map(topic => (
               <li key={topic.slug} className="border-t border-[var(--rule)]">
                 <Link
@@ -59,7 +56,7 @@ export default async function TopicsPage() {
           </ul>
         </>
       ) : (
-        <p className="border-y border-[var(--rule)] py-8 text-[14px] text-[var(--ink-muted)]">
+        <p className="border-t border-[var(--rule)] py-8 text-[14px] text-[var(--ink-muted)]">
           No published topics yet.
         </p>
       )}

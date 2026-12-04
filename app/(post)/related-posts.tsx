@@ -36,7 +36,7 @@ export function RelatedPosts({ post, posts }: { post: Post; posts: Post[] }) {
         Related writing
       </h2>
 
-      <ul className="post-list border-b border-[var(--rule)]">
+      <ul className="post-list">
         {relatedPosts.map(({ post: related }) => (
           <li key={related.id} className="border-t border-[var(--rule)]">
             <Link
