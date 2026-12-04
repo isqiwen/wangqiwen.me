@@ -10,6 +10,8 @@ type GalleryItem = {
   src: string;
   alt?: string;
   caption?: ReactNode;
+  width?: number;
+  height?: number;
 };
 
 export function Gallery({ images, columns = 3 }: { images: GalleryItem[]; columns?: number }) {
@@ -34,7 +36,9 @@ export function Gallery({ images, columns = 3 }: { images: GalleryItem[]; column
           <RawImage
             src={image.src}
             alt={image.alt ?? `Gallery image ${idx + 1}`}
-            className="aspect-[4/3] w-full border border-[var(--rule)] object-cover"
+            width={image.width ?? 640}
+            height={image.height ?? 480}
+            className="aspect-[4/3] w-full border border-[var(--rule)] bg-[var(--surface)] object-contain"
           />
           {image.caption && (
             <figcaption className={`mt-3 ${mdxMutedTextClass}`}>{image.caption}</figcaption>

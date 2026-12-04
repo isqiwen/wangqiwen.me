@@ -89,7 +89,7 @@ function UnifiedDiffTable({
 }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[40rem] border-collapse font-mono text-[13px] leading-6" aria-label={`${beforeTitle} to ${afterTitle} unified code diff`}>
+      <table className="w-full border-collapse font-mono text-[13px] leading-6" aria-label={`${beforeTitle} to ${afterTitle} unified code diff`}>
         <thead className="sr-only">
           <tr>
             <th scope="col">Before line</th>

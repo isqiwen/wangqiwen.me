@@ -13,7 +13,7 @@ import {
 type Chapter = { label: string; time: number };
 
 type VideoPlayerProps = {
-  src: string;
+  src?: string;
   poster?: string;
   title?: string;
   chapters?: Chapter[];
@@ -55,7 +55,7 @@ export function VideoPlayer({ src, poster, title, chapters = [], children }: Vid
         <video
           ref={videoRef}
           className={`${mdxInsetClass} w-full overflow-hidden bg-black`}
-          src={src}
+          src={src?.trim() ? src : undefined}
           poster={poster}
           controls
           onTimeUpdate={e => setNow(e.currentTarget.currentTime)}
