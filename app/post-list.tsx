@@ -45,7 +45,7 @@ export function PostList({
     return (
       <div
         data-post-list="chronological"
-        className="border-y border-[var(--rule)] py-10 text-[14px] text-[var(--ink-muted)]"
+        className="border-t border-[var(--rule)] py-10 text-[14px] text-[var(--ink-muted)]"
       >
         No published essays yet.
       </div>
@@ -55,10 +55,7 @@ export function PostList({
   const yearGroups = groupPostsByYear(posts);
 
   return (
-    <div
-      data-post-list="chronological"
-      className="post-list border-b border-[var(--rule)]"
-    >
+    <div data-post-list="chronological" className="post-list">
       {yearGroups.map((group, groupIndex) => (
         <div
           key={`${group.year}-${groupIndex}`}
