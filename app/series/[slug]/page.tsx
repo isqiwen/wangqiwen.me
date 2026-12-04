@@ -56,36 +56,41 @@ export default async function SeriesDetailPage({ params }: SeriesPageProps) {
 
   return (
     <section className="mx-auto mb-14 w-full max-w-2xl">
-      <header className="pb-8">
+      <header className="pb-6">
         <Link
           href="/series"
           className="text-[13px] text-[var(--ink-muted)] underline-offset-4 transition-colors hover:text-[var(--ink-strong)] hover:underline"
         >
-          Series
+          ← Series
         </Link>
-        <h1 className="mt-3 text-[28px] font-bold tracking-[-0.03em] text-[var(--ink-strong)]">
-          {definition.title}
-        </h1>
-        <p className="mt-3 max-w-xl text-[15px] leading-[1.65] text-[var(--ink-muted)]">
+        <div className="mt-3 flex items-baseline justify-between gap-4">
+          <h1 className="text-[20px] font-semibold tracking-[-0.02em] text-[var(--ink-strong)]">
+            {definition.title}
+          </h1>
+          <span className="shrink-0 font-mono text-[13px] tabular-nums text-[var(--ink-muted)]">
+            {seriesPosts.length} {seriesPosts.length === 1 ? "essay" : "essays"}
+          </span>
+        </div>
+        <p className="mt-2 max-w-xl text-[14px] leading-[1.6] text-[var(--ink-muted)]">
           {definition.description}
         </p>
       </header>
 
       <ol
-        className="post-list"
+        className="post-list border-b border-[var(--rule)]"
         aria-label={`${definition.title} articles`}
       >
         {seriesPosts.map((post, index) => (
           <li key={post.id} className="border-t border-[var(--rule)]">
             <Link
               href={`/${post.publishedAt.slice(0, 4)}/${post.id}`}
-              className="post-list-item grid grid-cols-[2.25rem_minmax(0,1fr)] items-baseline py-4 transition-opacity duration-150 focus-visible:underline focus-visible:outline-none"
+              className="post-list-item group grid grid-cols-[2.25rem_minmax(0,1fr)] items-baseline py-4 transition-opacity duration-150 focus-visible:outline-none"
             >
               <span className="font-mono text-[13px] tabular-nums text-[var(--ink-muted)]">
                 {String(index + 1).padStart(2, "0")}
               </span>
               <span className="min-w-0">
-                <span className="block text-[15px] font-normal leading-[1.45] text-[var(--ink-strong)]">
+                <span className="block text-[15px] font-normal leading-[1.45] text-[var(--ink-strong)] decoration-[var(--link-underline)] underline-offset-4 group-hover:underline group-focus-visible:underline">
                   {post.title}
                 </span>
                 <span className="mt-1.5 block text-[14px] leading-[1.55] text-[var(--ink-muted)]">

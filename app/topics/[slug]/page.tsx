@@ -50,16 +50,21 @@ export default async function TopicPage({ params }: TopicPageProps) {
 
   return (
     <section className="mx-auto mb-14 w-full max-w-2xl">
-      <header className="pb-5">
+      <header className="pb-6">
         <Link
           href="/topics"
           className="text-[13px] text-[var(--ink-muted)] underline-offset-4 transition-colors hover:text-[var(--ink-strong)] hover:underline"
         >
-          Topics
+          ← Topics
         </Link>
-        <h1 className="mt-3 text-[28px] font-bold tracking-[-0.03em] text-[var(--ink-strong)]">
-          {topic.name}
-        </h1>
+        <div className="mt-3 flex items-baseline justify-between gap-4">
+          <h1 className="text-[20px] font-semibold tracking-[-0.02em] text-[var(--ink-strong)]">
+            {topic.name}
+          </h1>
+          <span className="shrink-0 font-mono text-[13px] tabular-nums text-[var(--ink-muted)]">
+            {topicPosts.length} {topicPosts.length === 1 ? "essay" : "essays"}
+          </span>
+        </div>
       </header>
 
       <Posts posts={topicPosts} as="div" className="mt-2 text-[15px]" />
