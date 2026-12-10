@@ -43,7 +43,7 @@
     "overrides": {
       "@babel/runtime": "7.29.7",
       "cross-spawn": "7.0.6",
-      "dompurify": "3.4.16",
+      "dompurify": "3.5.1",
       "mdast-util-to-hast": "13.2.1",
       "nanoid": "3.3.18",
       "postcss": "8.5.23",
